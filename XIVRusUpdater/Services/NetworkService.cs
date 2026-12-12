@@ -128,7 +128,8 @@ public class NetworkService
 
             if (!Plugin.Instance.Configuration.AutoDownloadUpdates)
             {
-                Plugin.Notification.Information("Translation update avaible", ("Update", () => _ = DownloadFromNotificationAsync()));
+                if(Plugin.State.Penumbra.UpdateAvailable || Plugin.State.Translation.UpdateAvailable)
+                    Plugin.Notification.Information("Translation update avaible", ("Update", () => _ = DownloadFromNotificationAsync()));
                 return;
             }
 
