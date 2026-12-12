@@ -210,13 +210,16 @@ public class ConfigWindow : Window, IDisposable
                 {
                     if (child.Success)
                     {
-                        int interval = _config.UpdateCheckIntervalMinutes;
-                        if (ImGui.SliderInt(Localization.CheckIntervalMinutes, ref interval, 5, 1440))
+                        uint interval = _config.UpdateCheckIntervalMinutes;
+                        if (ImGui.InputUInt(Localization.CheckIntervalMinutes, ref interval, 1, 5, Localization.FormatInterval))
                         {
-                            _config.UpdateCheckIntervalMinutes = interval;
-                            _config.Save();
+                            if (interval > 4)
+                            {
+                                _config.UpdateCheckIntervalMinutes = interval;
+                                _config.Save();
+                            }
                         }
-
+                        
                         ImGui.Spacing();
 
                         var autoDownload = _config.AutoDownloadUpdates;

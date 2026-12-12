@@ -223,7 +223,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Check interval (minutes).
+        ///   Ищет локализованную строку, похожую на Check interval.
         /// </summary>
         internal static string CheckIntervalMinutes {
             get {
@@ -417,6 +417,15 @@ namespace XIVRusUpdater.Resource {
         internal static string EngineUpToDate {
             get {
                 return ResourceManager.GetString("EngineUpToDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на %u minutes.
+        /// </summary>
+        internal static string FormatInterval {
+            get {
+                return ResourceManager.GetString("FormatInterval", resourceCulture);
             }
         }
         

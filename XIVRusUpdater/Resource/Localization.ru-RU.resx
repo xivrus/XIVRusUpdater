@@ -235,7 +235,7 @@
     <value>Обновление</value>
   </data>
   <data name="CheckIntervalMinutes" xml:space="preserve">
-    <value>Интервал проверки (в минутах)</value>
+    <value>Интервал проверки</value>
   </data>
   <data name="AutoDownloadUpdates" xml:space="preserve">
     <value>Автоматически загружать обновления</value>
@@ -401,5 +401,8 @@
   </data>
   <data name="AcceptEnglishQuestPhrases_Description" xml:space="preserve">
     <value>Позволяет вводить фразы для квестовых заданий («Cказать») в оригинале и переводе. Без этой опции принимается только переведённый текст.</value>
+  </data>
+  <data name="FormatInterval" xml:space="preserve">
+    <value>%u минут</value>
   </data>
 </root>

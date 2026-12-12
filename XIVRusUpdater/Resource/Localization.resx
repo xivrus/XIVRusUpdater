@@ -235,7 +235,7 @@
     <value>Update</value>
   </data>
   <data name="CheckIntervalMinutes" xml:space="preserve">
-    <value>Check interval (minutes)</value>
+    <value>Check interval</value>
   </data>
   <data name="AutoDownloadUpdates" xml:space="preserve">
     <value>Auto download updates</value>
@@ -401,5 +401,8 @@
   </data>
   <data name="AcceptEnglishQuestPhrases_Description" xml:space="preserve">
     <value>Lets you enter quest phrases ("say" objectives) in either client language or translated. Without it, only the translated text is accepted.</value>
+  </data>
+  <data name="FormatInterval" xml:space="preserve">
+    <value>%u minutes</value>
   </data>
 </root>

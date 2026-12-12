@@ -24,7 +24,7 @@ public class Configuration : IPluginConfiguration
 
     #region Updates
 
-    public int UpdateCheckIntervalMinutes { get; set; } = 60;
+    public uint UpdateCheckIntervalMinutes { get; set; } = 60;
 
     public bool AutoDownloadUpdates { get; set; } = true;
     #endregion
