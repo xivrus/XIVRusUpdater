@@ -79,7 +79,6 @@ public class NetworkService
         catch (Exception ex)
         {
             Plugin.Log.Warning($"Branch source failed: {source}. {ex.Message}");
-            Plugin.Notification.Warning($"Branch source failed: {source}.");
             return null;
         }
     }
@@ -140,7 +139,6 @@ public class NetworkService
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             Plugin.Log.Information("Update Check canceled");
-            Plugin.Notification.Warning($"Update check canceled");
         }
         catch (Exception ex)
         {
@@ -166,7 +164,6 @@ public class NetworkService
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             Plugin.Log.Information("Update download canceled");
-            Plugin.Notification.Warning("Update download canceled");
         }
         catch (Exception ex)
         {
@@ -232,7 +229,6 @@ public class NetworkService
         catch(OperationCanceledException) when (token.IsCancellationRequested)
         {
             Plugin.Log.Warning("Modpack download canceled");
-            Plugin.Notification.Warning("Modpack download canceled");
         }
         catch(Exception ex)
         {
@@ -276,7 +272,6 @@ public class NetworkService
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             Plugin.Log.Warning("Translation download canceled");
-            Plugin.Notification.Warning("Translation download canceled");
         }
         catch (Exception ex)
         {
@@ -465,8 +460,7 @@ public class NetworkService
                 if (!response.IsSuccessStatusCode)
                 {
                     Plugin.Log.Warning($"Download source unavailable: {source}. HTTP {(int)response.StatusCode}");
-                    Plugin.Notification.Warning($"Download source unavailable: {source}. HTTP {(int)response.StatusCode}");
-
+                    
                     return (Url: source, FileName: string.Empty, SpeedMbps: 0.0, Success: false);
                 }
 
@@ -511,22 +505,19 @@ public class NetworkService
             catch (OperationCanceledException ex)
             {
                 Plugin.Log.Warning($"Download source timed out or was canceled: {source}. {ex.Message}");
-                Plugin.Notification.Warning($"Download source timed out or was canceled: {source}.");
-
+                
                 return (Url: source, FileName: string.Empty, SpeedMbps: 0.0, Success: false);
             }
             catch (HttpRequestException ex)
             {
                 Plugin.Log.Warning($"Download source connection failed: {source}. {ex.Message}");
-                Plugin.Notification.Warning($"Download source connection failed: {source}.");
-
+                
                 return (Url: source, FileName: string.Empty, SpeedMbps: 0.0, Success: false);
             }
             catch (Exception ex)
             {
                 Plugin.Log.Warning($"Download source check failed: {source}. {ex.Message}");
-                Plugin.Notification.Warning($"Download source check failed: {source}.");
-
+                
                 return (Url: source, FileName: string.Empty, SpeedMbps: 0.0, Success: false);
             }
             finally
@@ -652,8 +643,7 @@ public class NetworkService
                 TryDelete(target);
             }
 
-            Plugin.Log.Warning("Download attempt faled");
-            Plugin.Notification.Warning("Download attempt faled");
+            Plugin.Log.Warning("Download attempt failed");
             if (attempt < MaxDownloadAttempts)
                 await Task.Delay(TimeSpan.FromSeconds(2 * attempt), token);
         }

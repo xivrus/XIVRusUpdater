@@ -180,7 +180,6 @@ public sealed class Plugin : IDalamudPlugin
         catch (OperationCanceledException) 
         {
             Log.Warning("Update check canceled by token");
-            Notification.Warning("Update check canceled by token");
         }
         catch (Exception ex) 
         { 
