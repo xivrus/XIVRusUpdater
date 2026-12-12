@@ -24,12 +24,12 @@ public unsafe partial class EXDHooks : IDisposable
     private readonly Hook<StoreRowDelegate> hashTableHook;
     private readonly Hook<StoreRowDelegate> ringBufferHook;
     
-    public EXDHooks(IGameInteropProvider provider, ISigScanner scanner, string engineId)
+    public EXDHooks(IGameInteropProvider provider, string engineId)
     {
         parser = new TranslationParser(engineId);
 
-        hashTableHook = provider.HookFromAddress<StoreRowDelegate>(scanner.ScanText(HashTableStoreRowSig), HashTableDetour);
-        ringBufferHook = provider.HookFromAddress<StoreRowDelegate>(scanner.ScanText(RingBufferStoreRowSig), RingBufferDetour);
+        hashTableHook = provider.HookFromSignature<StoreRowDelegate>(HashTableStoreRowSig, HashTableDetour);
+        ringBufferHook = provider.HookFromSignature<StoreRowDelegate>(RingBufferStoreRowSig, RingBufferDetour);
 
         EnableAll();
     }

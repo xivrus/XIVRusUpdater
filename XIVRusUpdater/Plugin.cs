@@ -61,7 +61,7 @@ public sealed class Plugin : IDalamudPlugin
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         TranslationComponents.Initialize(DataManager);
         Notification = new NotificationService(NotificationManager);
-        ExcelLayer = new EXDHooks(interopProvider, SigScanner, Configuration.EngineId);
+        ExcelLayer = new EXDHooks(interopProvider, Configuration.EngineId);
         questHook = new QuestHook(interopProvider, DataManager, ExcelLayer.parser);
         if (Configuration.AllowSayInEnglish)
             questHook.EnableAll();
