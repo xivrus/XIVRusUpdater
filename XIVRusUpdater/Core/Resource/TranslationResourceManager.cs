@@ -31,29 +31,25 @@ public sealed class TranslationResourceManager
 
         var sw = Stopwatch.StartNew();
         var files = Directory.GetFiles(ResourceDir, $"*.{_extension}", SearchOption.AllDirectories);
-        var results = new ConcurrentDictionary<string, FileResource>();
         var failed = 0;
 
-        Parallel.ForEach(files, file => {
-            var sheetName = Path.ChangeExtension(Path.GetRelativePath(ResourceDir, file), null)!
-                .Replace(Path.DirectorySeparatorChar, '/');
+        foreach (var file in files)
+        {
+            var sheetName = Path.ChangeExtension(Path.GetRelativePath(ResourceDir, file), null)!.Replace(Path.DirectorySeparatorChar, '/');
 
             try
             {
-                results[sheetName] = new FileResource(file, format, sheetName);
+                _cache[sheetName] = new FileResource(file, format, sheetName);
             }
             catch (Exception ex)
             {
-                Interlocked.Increment(ref failed);
+                failed++;
                 Plugin.Log.Warning(ex, $"Failed to load {file}");
             }
-        });
-
-        foreach (var (name, resource) in results)
-            _cache[name] = resource;
+        }
 
         Plugin.Log.Information($"Resources loaded: {_cache.Count}/{files.Length} sheets, {failed} failed, {sw.ElapsedMilliseconds} ms");
-        if(failed > 0)
+        if (failed > 0)
             Plugin.Notification.Warning($"Failed to load {failed} sheets");
     }
 
