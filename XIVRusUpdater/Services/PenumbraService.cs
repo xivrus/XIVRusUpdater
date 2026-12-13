@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using XIVRusUpdater.Resource;
 
 namespace XIVRusUpdater.Services;
 
@@ -106,7 +107,7 @@ public sealed class PenumbraService
             if (response == Penumbra.Api.Enums.PenumbraApiEc.Success) return true;
             Plugin.Log.Error($"Failed to delete mod: Recieve {Enum.GetName(response)} from Penumbra");
             if (response != Penumbra.Api.Enums.PenumbraApiEc.NothingChanged)
-                Plugin.Notification.Error("Failed to delete mod");
+                Plugin.Notification.Error(Localization.Error_ModpackDelete);
             return false; 
         }
         catch(IpcNotReadyError)
@@ -129,7 +130,7 @@ public sealed class PenumbraService
 
             Plugin.Log.Error($"Failed to install mod: Recieve {Enum.GetName(response)} from Penumbra");
             if (response != Penumbra.Api.Enums.PenumbraApiEc.NothingChanged)
-                Plugin.Notification.Error("Failed to install mod");
+                Plugin.Notification.Error(Localization.Error_ModpackInstall);
             return false;
         }
         catch (IpcNotReadyError)

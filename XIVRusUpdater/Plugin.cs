@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using XIVRusUpdater.Core;
 using XIVRusUpdater.Core.Components;
 using XIVRusUpdater.Hooks;
+using XIVRusUpdater.Resource;
 using XIVRusUpdater.Services;
 using XIVRusUpdater.Utils.States;
 using XIVRusUpdater.Windows;
@@ -167,7 +168,7 @@ public sealed class Plugin : IDalamudPlugin
         catch (Exception ex) 
         { 
             Log.Error(ex, "Update loop failed");
-            Notification.Error($"An error occured in update loop");
+            Notification.Error(Localization.Error_UpdateLoop);
         }
     }
 
@@ -184,7 +185,7 @@ public sealed class Plugin : IDalamudPlugin
         catch (Exception ex) 
         { 
             Log.Error(ex, "Update check failed");
-            Notification.Error("Failed to perform update check");
+            Notification.Error(Localization.Error_UpdateCheck);
         }
     }
 

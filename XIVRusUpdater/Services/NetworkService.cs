@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using XIVRusUpdater.Core.Components;
 using XIVRusUpdater.Models;
+using XIVRusUpdater.Resource;
 using XIVRusUpdater.Utils.Extentions;
 using XIVRusUpdater.Utils.States;
 using static XIVRusUpdater.Utils.Extentions.HttpClientProgressExtensions;
@@ -129,7 +130,7 @@ public class NetworkService
             if (!Plugin.Instance.Configuration.AutoDownloadUpdates)
             {
                 if(Plugin.State.Penumbra.UpdateAvailable || Plugin.State.Translation.UpdateAvailable)
-                    Plugin.Notification.Information("Translation update avaible", ("Update", () => _ = DownloadFromNotificationAsync()));
+                    Plugin.Notification.Information(Localization.Information_UpdateAvailable, (Localization.UpdateAction, () => _ = DownloadFromNotificationAsync()));
                 return;
             }
 
@@ -144,7 +145,6 @@ public class NetworkService
         catch (Exception ex)
         {
             Plugin.Log.Error(ex, "CheckForUpdates failed");
-            Plugin.Notification.Error("Failed to perform check for update");
         }
         finally
         {
@@ -158,19 +158,7 @@ public class NetworkService
     {
         var token = Plugin.Instance.LifetimeToken;
 
-        try
-        {
-            await DownloadAvailableUpdatesAsync(token);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            Plugin.Log.Information("Update download canceled");
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Error(ex, "Download updates failed");
-            Plugin.Notification.Error("Failed to download updates");
-        }
+        await DownloadAvailableUpdatesAsync(token);
     }
 
     public async Task DownloadAvailableUpdatesAsync(CancellationToken token)
@@ -190,6 +178,14 @@ public class NetworkService
 
             if (tasks.Count > 0)
                 await Task.WhenAll(tasks);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            Plugin.Log.Information("Update download canceled");
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Error(ex, "Download updates failed");
         }
         finally
         {
@@ -234,7 +230,7 @@ public class NetworkService
         catch(Exception ex)
         {
             Plugin.Log.Error(ex, "Error in modpack download");
-            Plugin.Notification.Error("Error in modpack download");
+            Plugin.Notification.Error(Localization.Error_ModpackDownload);
         }
     }
 
@@ -277,7 +273,7 @@ public class NetworkService
         catch (Exception ex)
         {
             Plugin.Log.Error(ex, "Error in translation download");
-            Plugin.Notification.Error("Error in translation download");
+            Plugin.Notification.Error(Localization.Error_TranslationDownload);
         }
     }
 
@@ -309,7 +305,7 @@ public class NetworkService
         catch (Exception ex)
         {
             Plugin.Log.Error($"Failed to install transaltion: {ex}");
-            Plugin.Notification.Error($"Failed to install transaltion");
+            Plugin.Notification.Error(Localization.Error_UnpackTranslation);
             return false;
         }
     }
@@ -322,7 +318,7 @@ public class NetworkService
 
         bool isInstall = Plugin.PenumbraApi.InstallMod(filePath);
         Plugin.Log.Information($"Modpack has been queued for installation in Penumbra. Status: {isInstall}");
-        Plugin.Notification.Information("Wait for the mod import to finish");
+        Plugin.Notification.Information(Localization.Information_WaitUnpack);
         return isInstall;
     }
 
@@ -429,7 +425,6 @@ public class NetworkService
         catch (Exception ex)
         {
             Plugin.Log.Error(ex, "Refresh failed");
-            Plugin.Notification.Error("Refresh failed");
             return false;
         }
         finally
@@ -534,7 +529,7 @@ public class NetworkService
         if (!bestSource.Success)
         {
             Plugin.Log.Warning("No available download sources found.");
-            Plugin.Notification.Warning("No available download sources found.");
+            Plugin.Notification.Warning(Localization.Warning_NoDownloadSource);
             return null; 
         }
 
@@ -609,7 +604,7 @@ public class NetworkService
         if (all.Count == 0)
         {
             Plugin.Log.Warning("No download sources provided.");
-            Plugin.Notification.Warning("No download sources provided.");
+            Plugin.Notification.Warning(Localization.Warning_NoSourceProvided);
             return null;
         }
 
@@ -650,7 +645,7 @@ public class NetworkService
         }
 
         Plugin.Log.Error("Download failed after all attempts");
-        Plugin.Notification.Error("Download failed after all attempts");
+        Plugin.Notification.Error(Localization.Error_ConnectionUnstable);
         return null;
     }
 

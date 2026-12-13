@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using XIVRusUpdater.Resource;
 using File = System.IO.File;
 
 namespace XIVRusUpdater.Core.Resource;
@@ -50,7 +51,7 @@ public sealed class TranslationResourceManager
 
         Plugin.Log.Information($"Resources loaded: {_cache.Count}/{files.Length} sheets, {failed} failed, {sw.ElapsedMilliseconds} ms");
         if (failed > 0)
-            Plugin.Notification.Warning($"Failed to load {failed} sheets");
+            Plugin.Notification.Warning(string.Format(Localization.Warning_UnableLoad, failed));
     }
 
     private static string? GetVersion(string path)

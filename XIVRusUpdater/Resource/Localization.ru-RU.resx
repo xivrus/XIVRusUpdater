@@ -405,4 +405,46 @@
   <data name="FormatInterval" xml:space="preserve">
     <value>%u минут</value>
   </data>
+  <data name="Information_UpdateAvailable" xml:space="preserve">
+    <value>Доступно новое обновления перевода</value>
+  </data>
+  <data name="UpdateAction" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Information_WaitUnpack" xml:space="preserve">
+    <value>Пожалуйста, подождите, пока мод завершит распаковку.</value>
+  </data>
+  <data name="Warning_UnableLoad" xml:space="preserve">
+    <value>Не удалось загрузить $1 файлов перевода</value>
+  </data>
+  <data name="Warning_NoDownloadSource" xml:space="preserve">
+    <value>Не было найдено ни одного доступного источника для загрузки</value>
+  </data>
+  <data name="Warning_NoSourceProvided" xml:space="preserve">
+    <value>Загрузку не удалось запустить, так как не было предоставлено никаких источников загрузки.</value>
+  </data>
+  <data name="Error_UpdateLoop" xml:space="preserve">
+    <value>При автоматической проверке наличия обновлений произошла ошибка</value>
+  </data>
+  <data name="Error_UpdateCheck" xml:space="preserve">
+    <value>Проверка наличия обновлений завершилась неудачно</value>
+  </data>
+  <data name="Error_ModpackDownload" xml:space="preserve">
+    <value>Не удалось загрузить модпак с удаленного источника</value>
+  </data>
+  <data name="Error_TranslationDownload" xml:space="preserve">
+    <value>Не удалось загрузить перевод из удаленного источника</value>
+  </data>
+  <data name="Error_UnpackTranslation" xml:space="preserve">
+    <value>При распаковке перевода возникла проблема</value>
+  </data>
+  <data name="Error_ModpackDelete" xml:space="preserve">
+    <value>Не удалось удалить старый модпак из Penumbra</value>
+  </data>
+  <data name="Error_ModpackInstall" xml:space="preserve">
+    <value>Не удается установить модпак в Penumbra</value>
+  </data>
+  <data name="Error_ConnectionUnstable" xml:space="preserve">
+    <value>Несмотря на все попытки, не удалось загрузить файлы перевода в полном объеме. Проверьте, стабильно ли ваше интернет-соединение.</value>
+  </data>
 </root>

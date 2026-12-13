@@ -421,6 +421,78 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Despite all our attempts, we have been unable to retrieve the complete translation files. Please check that your connection is stable..
+        /// </summary>
+        internal static string Error_ConnectionUnstable {
+            get {
+                return ResourceManager.GetString("Error_ConnectionUnstable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Could not remove the old modpack from Penumbra.
+        /// </summary>
+        internal static string Error_ModpackDelete {
+            get {
+                return ResourceManager.GetString("Error_ModpackDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unable to download the modpack from a remote source.
+        /// </summary>
+        internal static string Error_ModpackDownload {
+            get {
+                return ResourceManager.GetString("Error_ModpackDownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unable to install the modpack in Penumbra.
+        /// </summary>
+        internal static string Error_ModpackInstall {
+            get {
+                return ResourceManager.GetString("Error_ModpackInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unable to load the translation from the remote source.
+        /// </summary>
+        internal static string Error_TranslationDownload {
+            get {
+                return ResourceManager.GetString("Error_TranslationDownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на A problem has arisen whilst unpacking the translation.
+        /// </summary>
+        internal static string Error_UnpackTranslation {
+            get {
+                return ResourceManager.GetString("Error_UnpackTranslation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на The check for updates failed.
+        /// </summary>
+        internal static string Error_UpdateCheck {
+            get {
+                return ResourceManager.GetString("Error_UpdateCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на An error occurred during the automatic check for updates.
+        /// </summary>
+        internal static string Error_UpdateLoop {
+            get {
+                return ResourceManager.GetString("Error_UpdateLoop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на %u minutes.
         /// </summary>
         internal static string FormatInterval {
@@ -462,6 +534,24 @@ namespace XIVRusUpdater.Resource {
         internal static string Information {
             get {
                 return ResourceManager.GetString("Information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на A new translation update is available.
+        /// </summary>
+        internal static string Information_UpdateAvailable {
+            get {
+                return ResourceManager.GetString("Information_UpdateAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Please wait until the mod has finished unpacking.
+        /// </summary>
+        internal static string Information_WaitUnpack {
+            get {
+                return ResourceManager.GetString("Information_WaitUnpack", resourceCulture);
             }
         }
         
@@ -898,6 +988,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Update.
+        /// </summary>
+        internal static string UpdateAction {
+            get {
+                return ResourceManager.GetString("UpdateAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Update available.
         /// </summary>
         internal static string UpdateAvailable {
@@ -921,6 +1020,33 @@ namespace XIVRusUpdater.Resource {
         internal static string UpdateSection {
             get {
                 return ResourceManager.GetString("UpdateSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на No available sources for download were found.
+        /// </summary>
+        internal static string Warning_NoDownloadSource {
+            get {
+                return ResourceManager.GetString("Warning_NoDownloadSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на The download could not be started as no download sources were provided. .
+        /// </summary>
+        internal static string Warning_NoSourceProvided {
+            get {
+                return ResourceManager.GetString("Warning_NoSourceProvided", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unable to load $1 sheets of translation.
+        /// </summary>
+        internal static string Warning_UnableLoad {
+            get {
+                return ResourceManager.GetString("Warning_UnableLoad", resourceCulture);
             }
         }
     }

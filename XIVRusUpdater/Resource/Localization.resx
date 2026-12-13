@@ -405,4 +405,46 @@
   <data name="FormatInterval" xml:space="preserve">
     <value>%u minutes</value>
   </data>
+  <data name="Information_UpdateAvailable" xml:space="preserve">
+    <value>A new translation update is available</value>
+  </data>
+  <data name="UpdateAction" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Information_WaitUnpack" xml:space="preserve">
+    <value>Please wait until the mod has finished unpacking</value>
+  </data>
+  <data name="Warning_UnableLoad" xml:space="preserve">
+    <value>Unable to load $1 sheets of translation</value>
+  </data>
+  <data name="Warning_NoDownloadSource" xml:space="preserve">
+    <value>No available sources for download were found</value>
+  </data>
+  <data name="Warning_NoSourceProvided" xml:space="preserve">
+    <value>The download could not be started as no download sources were provided. </value>
+  </data>
+  <data name="Error_UpdateLoop" xml:space="preserve">
+    <value>An error occurred during the automatic check for updates</value>
+  </data>
+  <data name="Error_UpdateCheck" xml:space="preserve">
+    <value>The check for updates failed</value>
+  </data>
+  <data name="Error_ModpackDownload" xml:space="preserve">
+    <value>Unable to download the modpack from a remote source</value>
+  </data>
+  <data name="Error_TranslationDownload" xml:space="preserve">
+    <value>Unable to load the translation from the remote source</value>
+  </data>
+  <data name="Error_UnpackTranslation" xml:space="preserve">
+    <value>A problem has arisen whilst unpacking the translation</value>
+  </data>
+  <data name="Error_ModpackDelete" xml:space="preserve">
+    <value>Could not remove the old modpack from Penumbra</value>
+  </data>
+  <data name="Error_ModpackInstall" xml:space="preserve">
+    <value>Unable to install the modpack in Penumbra</value>
+  </data>
+  <data name="Error_ConnectionUnstable" xml:space="preserve">
+    <value>Despite all our attempts, we have been unable to retrieve the complete translation files. Please check that your connection is stable.</value>
+  </data>
 </root>
