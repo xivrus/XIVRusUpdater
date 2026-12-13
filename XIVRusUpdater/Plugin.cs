@@ -1,5 +1,7 @@
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Command;
+using Dalamud.Interface;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
 using Dalamud.Plugin;
@@ -30,6 +32,8 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IGameInteropProvider interopProvider { get; private set; } = null!;
     [PluginService] internal static ICondition condition { get; private set;  } = null!;
+    [PluginService] internal static ITitleScreenMenu TitleScreenMenu { get; private set; } = null!;
+    [PluginService] internal static ITextureProvider textureProvider { get; private set; } = null!;
 
     public static EXDHooks ExcelLayer { get; private set; } = null!;
     public static QuestHook questHook { get; private set; } = null!;
@@ -41,6 +45,8 @@ public sealed class Plugin : IDalamudPlugin
     internal static Plugin Instance { get; private set; } = null!;
 
     private const string CommandName = "/xivrus";
+    ISharedImmediateTexture texture;
+    IReadOnlyTitleScreenMenuEntry screenMenuEntry;
 
     public Configuration Configuration { get; init; }
     public CancellationToken LifetimeToken => lifetime.Token;
@@ -90,6 +96,7 @@ public sealed class Plugin : IDalamudPlugin
             HelpMessage = "Open the plugin window. Use '/xivrus settings' for open settings window"
         });
 
+        PluginInterface.UiBuilder.RunWhenUiPrepared(AddMenuEntry);
         PluginInterface.UiBuilder.Draw += DrawUI;
         PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
@@ -105,10 +112,26 @@ public sealed class Plugin : IDalamudPlugin
         WindowSystem.Draw();
     }
 
+    public bool AddMenuEntry()
+    {
+        try
+        {
+            texture = textureProvider.GetFromManifestResource(typeof(Plugin).Assembly, "XIVRusUpdater.menu.png");
+            screenMenuEntry = TitleScreenMenu.AddEntry(Localization.MenuEntryText, texture, ToggleMainUi);
+        }
+        catch(Exception ex)
+        {
+            Log.Error(ex, "Failed to add menu entry");
+            return false;
+        }
+        return true;
+    }
+
     public void Dispose()
     {
         lifetime.Cancel();
 
+        TitleScreenMenu.RemoveEntry(screenMenuEntry);
         PluginInterface.UiBuilder.Draw -= DrawUI;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;

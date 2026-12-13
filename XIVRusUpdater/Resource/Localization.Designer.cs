@@ -655,6 +655,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Menage XIVRus.
+        /// </summary>
+        internal static string MenuEntryText {
+            get {
+                return ResourceManager.GetString("MenuEntryText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Never.
         /// </summary>
         internal static string Never {
