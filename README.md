@@ -85,11 +85,18 @@ $env{APIBASE}/branches/test.json
 ```
 
 ## Acknowledgments
-TODO: Add everyone who contributed in any way to the release of this plugin. 
+The following people provided invaluable assistance in making the transition to the plugin possible:
+- [Otter](https://github.com/Ottermandias) (For the initial direction of development towards a plug-in-based approach and for his incredible patience with EXD modding over the years)
+- [Haselnussbomber](https://github.com/Haselnussbomber) (For his invaluable contribution to ClientStruct, and his assistance with RE)
+- [wildwolf](https://github.com/wolfcomp) (For his extensive research into Excel; it was his research that made this translation possible)
+- [Zeffuro](https://github.com/Zeffuro) (for his FFXIVIDARunner, which has simplified all the processes involved in working with IDA)
+- [MidoriKami](https://github.com/MidoriKami) (For numerous recommendations on building plugins)
+
+And to the whole Dalamud community, for such a wonderful infrastructure, which they are developing with such care.
 
 ## AI disclose
 
-AI disclosure: [Assist](https://dalamud.dev/plugin-publishing/ai-policy). Public sources and human judgment were used in the design process, but the AI assisted in selecting specific architectural variations for certain components.
+AI disclosure: [Assist](https://dalamud.dev/plugin-publishing/ai-policy). Public sources and human labour were utilised; however, certain fragile functions were written using AI and corrected from errors.
 
 The generator is set to “Auto” due to a lack of high-quality documentation. 
 
