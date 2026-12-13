@@ -23,10 +23,11 @@ public class ConfigWindow : Window, IDisposable
 
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(375, 330) * ImGuiHelpers.GlobalScale,
+            MinimumSize = new Vector2(375, 330),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
         };
-
+        SizeCondition = ImGuiCond.FirstUseEver;
+        Flags |= ImGuiWindowFlags.NoCollapse;
     }
 
     public void Dispose() { }

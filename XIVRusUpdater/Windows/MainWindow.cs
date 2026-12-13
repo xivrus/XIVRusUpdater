@@ -15,7 +15,9 @@ public class MainWindow : Window, IDisposable
 {
     private Task? _refreshTask;
     private Task? _downloadTask;
-    
+    private readonly ConfigWindow _configWindow;
+    public bool showSettings { get; set; }
+
     public enum OverallStatus
     {
         Ok,
@@ -24,9 +26,11 @@ public class MainWindow : Window, IDisposable
         Error
     }
 
-    public MainWindow()
+    public MainWindow(ConfigWindow configWindow)
         : base($"{string.Format(Localization.PluginTitle, Plugin.PluginInterface.Manifest.AssemblyVersion)}###XIVMain")
     {
+        _configWindow = configWindow;
+
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(375, 330),
@@ -111,7 +115,7 @@ public class MainWindow : Window, IDisposable
 
                 if (ImGui.Button(Localization.OpenConfiguration, new Vector2(-1, 0)))
                 {
-                    Plugin.Instance.ToggleConfigUi();
+                    showSettings = !showSettings;
                 }
 
 #if DEBUG
@@ -139,6 +143,35 @@ public class MainWindow : Window, IDisposable
                 else
                     ImGui.TextColored(ImGuiColors.HealerGreen, Localization.Allowed);
             }
+        }
+
+        DrawSettingsBar();
+    }
+
+    public void DrawSettingsBar()
+    {
+        if (showSettings)
+        {
+            var position = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+
+            _configWindow.Position = new Vector2(
+                position.X + size.X,
+                position.Y
+            );
+
+            var currentSize = _configWindow.Size ?? new Vector2(350, 400);
+
+            _configWindow.Size = new Vector2(
+                currentSize.X,
+                size.Y
+            );
+
+            _configWindow.IsOpen = true;
+        }
+        else
+        {
+            _configWindow.IsOpen = false;
         }
     }
 

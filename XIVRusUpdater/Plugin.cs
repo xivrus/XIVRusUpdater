@@ -78,7 +78,7 @@ public sealed class Plugin : IDalamudPlugin
         PenumbraApi = new PenumbraService(PluginInterface);
         
         ConfigWindow = new ConfigWindow();
-        MainWindow = new MainWindow();
+        MainWindow = new MainWindow(ConfigWindow);
         DownloadWindow = new DownloadWindow();
         Changelog = new ChangelogWindow();
 #if DEBUG
@@ -98,7 +98,7 @@ public sealed class Plugin : IDalamudPlugin
 
         PluginInterface.UiBuilder.RunWhenUiPrepared(AddMenuEntry);
         PluginInterface.UiBuilder.Draw += DrawUI;
-        PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
+        PluginInterface.UiBuilder.OpenConfigUi += ToggleMainUIWithSettings;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
         networkService.OnTranslationInstalled += UpdateTranslation;
 
@@ -133,7 +133,7 @@ public sealed class Plugin : IDalamudPlugin
 
         TitleScreenMenu.RemoveEntry(screenMenuEntry);
         PluginInterface.UiBuilder.Draw -= DrawUI;
-        PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
+        PluginInterface.UiBuilder.OpenConfigUi -= ToggleMainUIWithSettings;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
         networkService.OnTranslationInstalled -= UpdateTranslation;
         
@@ -158,7 +158,7 @@ public sealed class Plugin : IDalamudPlugin
 #endif
         if (string.Equals(args.Trim(), "settings", StringComparison.OrdinalIgnoreCase))
         {
-            ToggleConfigUi();
+            ToggleMainUIWithSettings();
             return;
         }
 
@@ -216,7 +216,12 @@ public sealed class Plugin : IDalamudPlugin
 
     public void UpdateTranslation() => ExcelLayer.parser.Reload();
 
-    public void ToggleConfigUi() => ConfigWindow.Toggle();
+    public void ToggleMainUIWithSettings()
+    {
+        MainWindow.showSettings = true;
+        MainWindow.Toggle();
+    }
+
     public void ToggleMainUi() => MainWindow.Toggle();
 
 #if DEBUG
