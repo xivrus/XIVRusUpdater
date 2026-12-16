@@ -616,10 +616,10 @@ public class NetworkService
 
             var candidates = all.Where(x => !failed.Contains(x)).ToList();
             var source = await GetFastestSource(candidates.Count > 0 ? candidates : all, token);
-            Plugin.Log.Debug($"Faster avaible source: {source.Url}");
-
+            
             if (source != null)
             {
+                Plugin.Log.Debug($"Faster avaible source: {source.Url}");
                 var target = Path.Combine(targetDir, Path.GetFileName(source.FileName));
 
                 if (await DownloadRemoteAsync(source.Url, target, state, token))

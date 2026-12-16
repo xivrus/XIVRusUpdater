@@ -45,21 +45,21 @@ public sealed class Plugin : IDalamudPlugin
     internal static Plugin Instance { get; private set; } = null!;
 
     private const string CommandName = "/xivrus";
-    ISharedImmediateTexture texture;
-    IReadOnlyTitleScreenMenuEntry screenMenuEntry;
+    ISharedImmediateTexture? texture;
+    IReadOnlyTitleScreenMenuEntry? screenMenuEntry;
 
     public Configuration Configuration { get; init; }
     public CancellationToken LifetimeToken => lifetime.Token;
     private readonly CancellationTokenSource lifetime = new();
     private Task? updateLoop;
 
-    public readonly WindowSystem WindowSystem = new("XIV Rus Updater");
-    private readonly ConfigWindow ConfigWindow;
-    private readonly MainWindow MainWindow;
-    private readonly DownloadWindow DownloadWindow;
-    private readonly ChangelogWindow Changelog;
+    public readonly WindowSystem windowSystem = new("XIV Rus Updater");
+    private readonly ConfigWindow configWindow;
+    private readonly MainWindow mainWindow;
+    private readonly DownloadWindow downloadWindow;
+    private readonly ChangelogWindow changelogWindow;
 #if DEBUG
-    private readonly DebugWindow Debug;
+    private readonly DebugWindow debugWindow;
 #endif
 
     public Plugin()
@@ -77,19 +77,19 @@ public sealed class Plugin : IDalamudPlugin
         
         PenumbraApi = new PenumbraService(PluginInterface);
         
-        ConfigWindow = new ConfigWindow();
-        MainWindow = new MainWindow(ConfigWindow);
-        DownloadWindow = new DownloadWindow();
-        Changelog = new ChangelogWindow();
+        configWindow = new ConfigWindow();
+        mainWindow = new MainWindow(configWindow);
+        downloadWindow = new DownloadWindow();
+        changelogWindow = new ChangelogWindow();
 #if DEBUG
-        Debug = new DebugWindow();
-        WindowSystem.AddWindow(Debug);
+        debugWindow = new DebugWindow();
+        windowSystem.AddWindow(debugWindow);
 #endif
 
-        WindowSystem.AddWindow(ConfigWindow);
-        WindowSystem.AddWindow(MainWindow);
-        WindowSystem.AddWindow(DownloadWindow);
-        WindowSystem.AddWindow(Changelog);
+        windowSystem.AddWindow(configWindow);
+        windowSystem.AddWindow(mainWindow);
+        windowSystem.AddWindow(downloadWindow);
+        windowSystem.AddWindow(changelogWindow);
         
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
@@ -107,9 +107,9 @@ public sealed class Plugin : IDalamudPlugin
 
     private void DrawUI()
     {
-        DownloadWindow.IsOpen = State.Penumbra.Download.IsDownloading || State.Translation.Download.IsDownloading;
-        Changelog.IsOpen = State.ShowChangelog;
-        WindowSystem.Draw();
+        downloadWindow.IsOpen = State.Penumbra.Download.IsDownloading || State.Translation.Download.IsDownloading;
+        changelogWindow.IsOpen = State.ShowChangelog;
+        windowSystem.Draw();
     }
 
     public bool AddMenuEntry()
@@ -131,18 +131,20 @@ public sealed class Plugin : IDalamudPlugin
     {
         lifetime.Cancel();
 
-        TitleScreenMenu.RemoveEntry(screenMenuEntry);
+        if (screenMenuEntry != null)
+            TitleScreenMenu.RemoveEntry(screenMenuEntry);
+
         PluginInterface.UiBuilder.Draw -= DrawUI;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleMainUIWithSettings;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
         networkService.OnTranslationInstalled -= UpdateTranslation;
         
-        WindowSystem.RemoveAllWindows();
+        windowSystem.RemoveAllWindows();
 
         ExcelLayer.Dispose();
-        ConfigWindow.Dispose();
-        MainWindow.Dispose();
-        DownloadWindow.Dispose();
+        configWindow.Dispose();
+        mainWindow.Dispose();
+        downloadWindow.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
     }
@@ -218,13 +220,13 @@ public sealed class Plugin : IDalamudPlugin
 
     public void ToggleMainUIWithSettings()
     {
-        MainWindow.showSettings = true;
-        MainWindow.Toggle();
+        mainWindow.showSettings = true;
+        mainWindow.Toggle();
     }
 
-    public void ToggleMainUi() => MainWindow.Toggle();
+    public void ToggleMainUi() => mainWindow.Toggle();
 
 #if DEBUG
-    public void ToggleDebugUi() => Debug.Toggle();
+    public void ToggleDebugUi() => debugWindow.Toggle();
 #endif
 }
