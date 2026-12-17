@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -36,6 +37,20 @@ public class MainWindow : Window, IDisposable
             MinimumSize = new Vector2(375, 330),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
         };
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Icon = FontAwesomeIcon.Cog,
+            Priority = 0,
+            Click = _ =>
+            {
+                showSettings = !showSettings;
+            },
+            ShowTooltip = () =>
+            {
+                ImGui.SetTooltip(Localization.OpenConfiguration);
+            }
+        });
     }
 
     public void Dispose() { }
@@ -117,9 +132,8 @@ public class MainWindow : Window, IDisposable
                 {
                     showSettings = !showSettings;
                 }
-
 #if DEBUG
-                if(ImGui.Button(Localization.DebugOpen, new Vector2(-1, 0)))
+                if (ImGui.Button(Localization.DebugOpen, new Vector2(-1, 0)))
                 {
                     Plugin.Instance.ToggleDebugUi();
                 }
@@ -146,6 +160,12 @@ public class MainWindow : Window, IDisposable
         }
 
         DrawSettingsBar();
+    }
+
+    public override void OnClose()
+    {
+        base.OnClose();
+        _configWindow.IsOpen = false;
     }
 
     public void DrawSettingsBar()

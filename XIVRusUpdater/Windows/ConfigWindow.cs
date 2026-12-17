@@ -28,6 +28,9 @@ public class ConfigWindow : Window, IDisposable
         };
         SizeCondition = ImGuiCond.FirstUseEver;
         Flags |= ImGuiWindowFlags.NoCollapse;
+        ShowCloseButton = false;
+        AllowPinning = false;
+        AllowClickthrough = false;
     }
 
     public void Dispose() { }
