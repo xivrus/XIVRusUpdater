@@ -655,7 +655,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Menage XIVRus.
+        ///   Ищет локализованную строку, похожую на Menage XIV Rus.
         /// </summary>
         internal static string MenuEntryText {
             get {
