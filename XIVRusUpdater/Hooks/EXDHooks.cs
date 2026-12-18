@@ -1,5 +1,6 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility.Signatures;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Common.Component.Environment;
 using FFXIVClientStructs.FFXIV.Common.Component.Excel;
@@ -15,21 +16,19 @@ namespace XIVRusUpdater.Hooks;
 using StoreRowDelegate = IExcelPageRowResolver.Delegates.StoreRow;
 public unsafe partial class EXDHooks : IDisposable
 {
-    private const string HashTableStoreRowSig = "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 44 8B 49 ?? 33 C0 49 8B F0";
-    private const string RingBufferStoreRowSig = "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 41 54 41 56 41 57 48 83 EC ?? 48 8B 59 ?? 48 8D 41";
-
     public readonly TranslationParser parser;
     private readonly ConcurrentDictionary<string, StringColumnLayout?> layouts = new();
 
-    private readonly Hook<StoreRowDelegate> hashTableHook;
-    private readonly Hook<StoreRowDelegate> ringBufferHook;
+    [Signature("48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 44 8B 49 ?? 33 C0 49 8B F0", DetourName = nameof(HashTableDetour))]
+    private readonly Hook<StoreRowDelegate>? hashTableHook;
+    [Signature("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 41 54 41 56 41 57 48 83 EC ?? 48 8B 59 ?? 48 8D 41", DetourName = nameof(RingBufferDetour))]
+    private readonly Hook<StoreRowDelegate>? ringBufferHook;
     
     public EXDHooks(IGameInteropProvider provider, string engineId)
     {
         parser = new TranslationParser(engineId);
 
-        hashTableHook = provider.HookFromSignature<StoreRowDelegate>(HashTableStoreRowSig, HashTableDetour);
-        ringBufferHook = provider.HookFromSignature<StoreRowDelegate>(RingBufferStoreRowSig, RingBufferDetour);
+        provider.InitializeFromAttributes(this);
 
         EnableAll();
     }
@@ -37,35 +36,35 @@ public unsafe partial class EXDHooks : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void EnableAll()
     {
-        hashTableHook.Enable();
-        ringBufferHook.Enable();
+        hashTableHook?.Enable();
+        ringBufferHook?.Enable();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void DisableAll()
     {
-        hashTableHook.Disable();
-        ringBufferHook.Disable();
+        hashTableHook?.Disable();
+        ringBufferHook?.Disable();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose()
     {
         DisableAll();
-        hashTableHook.Dispose();
-        ringBufferHook.Dispose();
+        hashTableHook?.Dispose();
+        ringBufferHook?.Dispose();
     }
 
     private bool HashTableDetour(IExcelPageRowResolver* resolver, ExcelRowDescriptor* descriptor, ExcelRow* row)
     {
         TryReplaceRow(row, descriptor);
-        return hashTableHook.Original(resolver, descriptor, row);
+        return hashTableHook!.Original(resolver, descriptor, row);
     }
 
     private bool RingBufferDetour(IExcelPageRowResolver* resolver, ExcelRowDescriptor* descriptor, ExcelRow* row)
     {
         TryReplaceRow(row, descriptor);
-        return ringBufferHook.Original(resolver, descriptor, row);
+        return ringBufferHook!.Original(resolver, descriptor, row);
     }
 
     private bool TryReplaceRow(ExcelRow* row, ExcelRowDescriptor* descriptor)

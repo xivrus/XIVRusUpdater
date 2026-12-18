@@ -1,5 +1,6 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility.Signatures;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.System.String;
@@ -13,41 +14,39 @@ namespace XIVRusUpdater.Hooks;
 public unsafe class QuestHook : IDisposable
 {
     private const string SayToDo = "SAYTODO";
-
-    /// <summary>
-    /// QuestEventHandler_vf30
-    /// </summary>
-    private const string IsAcceptSayEventSig = "48 89 5C 24 ?? 4C 89 4C 24 ?? 4C 89 44 24 ?? 48 89 54 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 4C 8B 35";
     private const int KeyColumn = 0;
     private const int ValueColumn = 1;
 
     private readonly IDataManager dataManager;
     private readonly TranslationParser parser;
     private delegate bool IsAcceptSayEventDelegate(QuestEventHandler* @this, Utf8String* text, GameObject** target, uint* value);
-    private readonly Hook<IsAcceptSayEventDelegate> hook;
+
+    // QuestEventHandler_vf30 (IsAcceptSayEvent)
+    [Signature("48 89 5C 24 ?? 4C 89 4C 24 ?? 4C 89 44 24 ?? 48 89 54 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 4C 8B 35", DetourName = nameof(IsAcceptSayHandler))]
+    private readonly Hook<IsAcceptSayEventDelegate>? hook;
 
     public QuestHook(IGameInteropProvider provider, IDataManager dataManager, TranslationParser parser)
     {
         this.dataManager = dataManager;
         this.parser = parser;
-        hook = provider.HookFromSignature<IsAcceptSayEventDelegate>(IsAcceptSayEventSig, IsAcceptSayHandler);
+        provider.InitializeFromAttributes(this);
     }
 
-    public void EnableAll() => hook.Enable();
+    public void EnableAll() => hook?.Enable();
 
-    public void DisableAll() => hook.Disable();
+    public void DisableAll() => hook?.Disable();
 
     public void Dispose()
     {
         DisableAll();
-        hook.Dispose();
+        hook?.Dispose();
     }
 
     private bool IsAcceptSayHandler(QuestEventHandler* @this, Utf8String* text, GameObject** target, uint* value)
     {
         var sheetPath = $"quest/{@this->ScriptPath}";
         if (!parser.IsSheetLoaded(sheetPath))
-            return hook.Original(@this, text, target, value);
+            return hook!.Original(@this, text, target, value);
 
         if (hook.Original(@this, text, target, value))
             return true;
@@ -74,7 +73,7 @@ public unsafe class QuestHook : IDisposable
                 }
             }
 
-            return hook.Original(@this, text, target, value);
+            return hook!.Original(@this, text, target, value);
         }
         finally
         {
