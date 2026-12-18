@@ -23,6 +23,7 @@
     </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ECommons" Version="3.2.1.30" />
     <PackageReference Include="Penumbra.Api" Version="5.19.2" />
   </ItemGroup>
 
@@ -43,7 +44,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Localization.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Data/menu.png"/>
+    <EmbeddedResource Include="../Data/menu.png" />
   </ItemGroup>
 
   <ItemGroup>
