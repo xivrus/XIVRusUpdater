@@ -146,6 +146,7 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.RemoveAllWindows();
 
         ExcelLayer.Dispose();
+        questHook.Dispose();
         configWindow.Dispose();
         mainWindow.Dispose();
         downloadWindow.Dispose();
