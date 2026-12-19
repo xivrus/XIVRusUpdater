@@ -1,14 +1,17 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using ECommons.DalamudServices;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading.Tasks;
 using XIVRusUpdater.Resource;
+using XIVRusUpdater.Services;
 
 namespace XIVRusUpdater.Windows;
 
@@ -16,7 +19,9 @@ public class MainWindow : Window, IDisposable
 {
     private Task? _refreshTask;
     private Task? _downloadTask;
+
     private readonly ConfigWindow _configWindow;
+    
     public bool showSettings { get; set; }
 
     public enum OverallStatus
@@ -31,7 +36,7 @@ public class MainWindow : Window, IDisposable
         : base($"{string.Format(Localization.PluginTitle, Plugin.PluginInterface.Manifest.AssemblyVersion)}###XIVMain")
     {
         _configWindow = configWindow;
-
+        
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(375, 330),
@@ -141,6 +146,14 @@ public class MainWindow : Window, IDisposable
             }
         }
 
+        using (var header = ImRaii.Header(Localization.Dependencies, ImGuiTreeNodeFlags.None))
+        {
+            if (header.Success)
+            {
+                DrawDependencies();
+            }
+        }
+
         using (var header = ImRaii.Header(Localization.Diagnostics, ImGuiTreeNodeFlags.None))
         {
             if (header.Success)
@@ -160,6 +173,51 @@ public class MainWindow : Window, IDisposable
         }
 
         DrawSettingsBar();
+    }
+
+    private static void DrawDependencies()
+    {
+        if (ImGui.Button(Localization.UpdateDependencyState, new Vector2(-1, 0)))
+            DependenciesService.Refresh();
+
+        ImGui.TextWrapped("Description");
+
+        ImGui.Separator();
+
+        bool waitForPluginData = DependenciesService.WaitForPluginData;
+
+        if (ImGui.Checkbox("Wait for plugin data to load", ref waitForPluginData))
+            DependenciesService.SetWaitForPluginData(waitForPluginData);
+
+        ImGui.Separator();
+
+        foreach (var entry in DependenciesService.All)
+        {
+            using var id = ImRaii.PushId(entry.InternalName);
+
+            ImGui.TextUnformatted(entry.DisplayName);
+            ImGui.SameLine();
+            
+            if (entry.IsReady)
+            {
+                ImGui.TextColored(ImGuiColors.HealerGreen, Localization.Installed);
+                ImGui.SameLine();
+                ImGuiComponents.HelpMarker(entry.Description);
+            }
+            else
+            {
+                ImGui.TextColored(ImGuiColors.DalamudRed, Localization.NotInstalled);
+                ImGui.SameLine();
+                ImGuiComponents.HelpMarker(entry.Description);
+                ImGui.SameLine();
+
+
+                if (ImGuiComponents.IconButton(FontAwesomeIcon.Download) && !entry.IsInstalling)
+                    _ = DependenciesService.InstallAsync(entry);
+            }
+
+            ImGui.Separator();
+        }
     }
 
     public override void OnClose()
