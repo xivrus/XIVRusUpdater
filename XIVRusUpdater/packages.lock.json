@@ -14,6 +14,12 @@
         "resolved": "2.0.5",
         "contentHash": "8LrlvI1KpjjJ4VGSqZ16yoOCKlQnYS+Y8rYNifNrscmVh5anJcF9E4e0NiDP30BHBMUbkoJ5KdcxoRWM7Pz9Aw=="
       },
+      "ECommons": {
+        "type": "Direct",
+        "requested": "[3.2.1.30, )",
+        "resolved": "3.2.1.30",
+        "contentHash": "ZtTw5M0iZafys+bHMT2x1MVOCPZNt5Q3xN9cD2SaLVagaEUge4HEvpA/fK9m4ByJoLg402U7fOEPlfIkb9cZ8Q=="
+      },
       "Penumbra.Api": {
         "type": "Direct",
         "requested": "[5.19.2, )",

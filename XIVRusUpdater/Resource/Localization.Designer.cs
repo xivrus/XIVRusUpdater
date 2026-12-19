@@ -295,6 +295,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Dependencies.
+        /// </summary>
+        internal static string Dependencies {
+            get {
+                return ResourceManager.GetString("Dependencies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Diagnostics.
         /// </summary>
         internal static string Diagnostics {
@@ -655,7 +664,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Menage XIVRus.
+        ///   Ищет локализованную строку, похожую на Menu XIV Rus.
         /// </summary>
         internal static string MenuEntryText {
             get {
@@ -1020,6 +1029,15 @@ namespace XIVRusUpdater.Resource {
         internal static string UpdateComponents {
             get {
                 return ResourceManager.GetString("UpdateComponents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Update dependency state.
+        /// </summary>
+        internal static string UpdateDependencyState {
+            get {
+                return ResourceManager.GetString("UpdateDependencyState", resourceCulture);
             }
         }
         

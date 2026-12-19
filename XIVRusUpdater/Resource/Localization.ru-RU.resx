@@ -448,6 +448,12 @@
     <value>Несмотря на все попытки, не удалось загрузить файлы перевода в полном объеме. Проверьте, стабильно ли ваше интернет-соединение.</value>
   </data>
   <data name="MenuEntryText" xml:space="preserve">
-    <value>Управления XIVRus</value>
+    <value>Меню XIV Rus</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Зависимости</value>
+  </data>
+  <data name="UpdateDependencyState" xml:space="preserve">
+    <value>Обновить состояния зависимостей</value>
   </data>
 </root>

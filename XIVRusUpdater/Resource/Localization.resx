@@ -448,6 +448,12 @@
     <value>Despite all our attempts, we have been unable to retrieve the complete translation files. Please check that your connection is stable.</value>
   </data>
   <data name="MenuEntryText" xml:space="preserve">
-    <value>Menage XIVRus</value>
+    <value>Menu XIV Rus</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Dependencies</value>
+  </data>
+  <data name="UpdateDependencyState" xml:space="preserve">
+    <value>Update dependency state</value>
   </data>
 </root>

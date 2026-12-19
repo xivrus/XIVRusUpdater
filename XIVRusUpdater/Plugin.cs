@@ -6,6 +6,7 @@ using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using ECommons;
 using System;
 using System.IO;
 using System.Threading;
@@ -65,6 +66,7 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Instance = this;
+        ECommonsMain.Init(PluginInterface, this, Module.DalamudReflector);
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         TranslationComponents.Initialize(DataManager);
         Notification = new NotificationService(NotificationManager);
@@ -131,6 +133,8 @@ public sealed class Plugin : IDalamudPlugin
     {
         lifetime.Cancel();
 
+        ECommonsMain.Dispose();
+
         if (screenMenuEntry != null)
             TitleScreenMenu.RemoveEntry(screenMenuEntry);
 
@@ -142,6 +146,7 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.RemoveAllWindows();
 
         ExcelLayer.Dispose();
+        questHook.Dispose();
         configWindow.Dispose();
         mainWindow.Dispose();
         downloadWindow.Dispose();
