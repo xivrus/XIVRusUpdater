@@ -212,7 +212,7 @@ public class NetworkService
 
             token.ThrowIfCancellationRequested();
 
-            if (!InstallDownloadedPenumbraAsync(file.Path))
+            if (!await InstallDownloadedPenumbraAsync(file.Path, token))
             {
                 TryDelete(file.Path);
                 return;
@@ -310,15 +310,19 @@ public class NetworkService
         }
     }
 
-    public bool InstallDownloadedPenumbraAsync(string filePath)
+    public async Task<bool> InstallDownloadedPenumbraAsync(string filePath, CancellationToken ct)
     {
         var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
 
         Plugin.PenumbraApi.DeleteMod(engine!.ModName);
 
-        bool isInstall = Plugin.PenumbraApi.InstallMod(filePath);
+        _ = Plugin.PenumbraApi.WaitForModAddedAsync(engine.ModName, ct);
+
+        bool isInstall = await Plugin.PenumbraApi.InstallMod(filePath, ct);
+
         Plugin.Log.Information($"Modpack has been queued for installation in Penumbra. Status: {isInstall}");
         Plugin.Notification.Information(Localization.Information_WaitUnpack);
+        
         return isInstall;
     }
 
