@@ -81,7 +81,7 @@ public sealed class PenumbraService
         }
     }
 
-    public async Task WaitForModAddedAsync(string modName, CancellationToken token)
+    public async Task WaitForModAddedAsync(string modName, string downloadPath, CancellationToken token)
     {
         // Theoretcly, mod can be extracted with error. If no mod added in 10 min - unsubscribe and not wait
         using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
@@ -113,6 +113,17 @@ public sealed class PenumbraService
                 if (result is PenumbraApiEc.Success or PenumbraApiEc.NothingChanged)
                 {
                     Plugin.Log.Information($"Enable mod {modName} in default collection");
+
+                    try
+                    {
+                        File.Delete(downloadPath);
+                        Plugin.Log.Information($"Deleted installation pmp: {downloadPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Plugin.Log.Warning(ex, $"Failed to delete installation pmp: {downloadPath}");
+                    }
+
                     tcs.TrySetResult(true);
                 }
                 else

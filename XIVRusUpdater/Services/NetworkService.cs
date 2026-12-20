@@ -316,7 +316,7 @@ public class NetworkService
 
         Plugin.PenumbraApi.DeleteMod(engine!.ModName);
 
-        _ = Plugin.PenumbraApi.WaitForModAddedAsync(engine.ModName, ct);
+        _ = Plugin.PenumbraApi.WaitForModAddedAsync(engine.ModName, filePath, ct);
 
         bool isInstall = await Plugin.PenumbraApi.InstallMod(filePath, ct);
 
