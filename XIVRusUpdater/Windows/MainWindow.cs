@@ -180,7 +180,7 @@ public class MainWindow : Window, IDisposable
         if (ImGui.Button(Localization.UpdateDependencyState, new Vector2(-1, 0)))
             DependenciesService.Refresh();
 
-        ImGui.TextWrapped("Description");
+        ImGui.TextWrapped(Localization.DependenciesDescription);
 
         ImGui.Separator();
 
@@ -210,7 +210,6 @@ public class MainWindow : Window, IDisposable
                 ImGui.SameLine();
                 ImGuiComponents.HelpMarker(entry.Description);
                 ImGui.SameLine();
-
 
                 if (ImGuiComponents.IconButton(FontAwesomeIcon.Download) && !entry.IsInstalling)
                     _ = DependenciesService.InstallAsync(entry);

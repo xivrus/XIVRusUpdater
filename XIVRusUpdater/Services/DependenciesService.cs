@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using XIVRusUpdater.Resource;
 
 namespace XIVRusUpdater.Services;
 
@@ -15,7 +16,7 @@ internal static class DependenciesService
 
     public static IReadOnlyList<DependencyEntry> All => Dependencies;
 
-    public static readonly DependencyEntry Penumbra = new("Penumbra", "Penumbra", "Fonts stuff",
+    public static readonly DependencyEntry Penumbra = new("Penumbra", "Penumbra", Localization.PenumbraDescription,
         "https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json",
         [
             "https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json"

@@ -304,6 +304,17 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на XIVRus requires additional configuration to work.
+        ///‘Wait for plugin to load’ ensures that the plugin is loaded early; this is used to translate certain files that are only loaded once.
+        ///Penumbra is a versatile modding tool used to implement the Cyrillic font; it also contains translated in-game textures..
+        /// </summary>
+        internal static string DependenciesDescription {
+            get {
+                return ResourceManager.GetString("DependenciesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Diagnostics.
         /// </summary>
         internal static string Diagnostics {
@@ -714,6 +725,15 @@ namespace XIVRusUpdater.Resource {
         internal static string OpenConfiguration {
             get {
                 return ResourceManager.GetString("OpenConfiguration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на It ensures that the game displays Cyrillic text correctly and also allows us to translate the game’s textures into Russian..
+        /// </summary>
+        internal static string PenumbraDescription {
+            get {
+                return ResourceManager.GetString("PenumbraDescription", resourceCulture);
             }
         }
         
