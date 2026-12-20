@@ -20,9 +20,9 @@ public unsafe partial class EXDHooks : IDisposable
     private readonly ConcurrentDictionary<string, StringColumnLayout?> layouts = new();
 
     [Signature("48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 44 8B 49 ?? 33 C0 49 8B F0", DetourName = nameof(HashTableDetour))]
-    private readonly Hook<StoreRowDelegate>? hashTableHook;
+    private readonly Hook<StoreRowDelegate>? hashTableHook = null;
     [Signature("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 41 54 41 56 41 57 48 83 EC ?? 48 8B 59 ?? 48 8D 41", DetourName = nameof(RingBufferDetour))]
-    private readonly Hook<StoreRowDelegate>? ringBufferHook;
+    private readonly Hook<StoreRowDelegate>? ringBufferHook = null;
     
     public EXDHooks(IGameInteropProvider provider, string engineId)
     {

@@ -23,7 +23,7 @@ public unsafe class QuestHook : IDisposable
 
     // QuestEventHandler_vf30 (IsAcceptSayEvent)
     [Signature("48 89 5C 24 ?? 4C 89 4C 24 ?? 4C 89 44 24 ?? 48 89 54 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 4C 8B 35", DetourName = nameof(IsAcceptSayHandler))]
-    private readonly Hook<IsAcceptSayEventDelegate>? hook;
+    private readonly Hook<IsAcceptSayEventDelegate>? hook = null;
 
     public QuestHook(IGameInteropProvider provider, IDataManager dataManager, TranslationParser parser)
     {
