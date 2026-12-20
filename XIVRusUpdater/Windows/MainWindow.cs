@@ -205,6 +205,9 @@ public class MainWindow : Window, IDisposable
                 ImGui.TextColored(ImGuiColors.HealerGreen, Localization.Installed);
                 ImGui.SameLine();
                 ImGuiComponents.HelpMarker(entry.Description);
+                ImGui.SameLine();
+                if (ImGuiComponents.IconButton(FontAwesomeIcon.ExternalLinkAlt))
+                    DependenciesService.TryOpenMainUi(entry);
             }
             else
             {

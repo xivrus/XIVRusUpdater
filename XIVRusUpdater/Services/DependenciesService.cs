@@ -1,8 +1,11 @@
+using Dalamud.Interface;
+using Dalamud.Plugin;
 using ECommons.DalamudServices;
 using ECommons.Reflection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Threading.Tasks;
 using XIVRusUpdater.Resource;
@@ -39,8 +42,7 @@ internal static class DependenciesService
 
     private static void InitializeConfiguration()
     {
-        _dalamudConfiguration = DalamudReflector.GetService(
-            "Dalamud.Configuration.Internal.DalamudConfiguration");
+        _dalamudConfiguration = DalamudReflector.GetService("Dalamud.Configuration.Internal.DalamudConfiguration");
 
         var type = _dalamudConfiguration!.GetType();
 
@@ -67,6 +69,25 @@ internal static class DependenciesService
     private static bool IsPluginLoaded(string internalName)
     {
         return Svc.PluginInterface.InstalledPlugins.Any(x => x.InternalName == internalName && x.IsLoaded);
+    }
+
+    public static bool TryOpenMainUi(DependencyEntry entry)
+    {
+        var exposed = Svc.PluginInterface.InstalledPlugins.FirstOrDefault(x => x.InternalName == entry.InternalName && x.IsLoaded);
+        try
+        {
+            if (exposed != null)
+            {
+                exposed.OpenMainUi();
+                return true;
+            }
+            else return false;
+        }
+        catch(InvalidOperationException ex)
+        {
+            Plugin.Log.Warning(ex, "Failed to open main ui");
+            return false;
+        }
     }
 
     public static async Task<bool> InstallAsync(DependencyEntry entry)
