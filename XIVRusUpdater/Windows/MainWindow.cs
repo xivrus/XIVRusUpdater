@@ -169,6 +169,9 @@ public class MainWindow : Window, IDisposable
                     ImGui.TextColored(ImGuiColors.DalamudYellow, Localization.NotAllowed);
                 else
                     ImGui.TextColored(ImGuiColors.HealerGreen, Localization.Allowed);
+
+                if (ImGui.Button(Localization.UpdateDependencyState))
+                    DependenciesService.Refresh();
             }
         }
 
@@ -177,9 +180,6 @@ public class MainWindow : Window, IDisposable
 
     private static void DrawDependencies()
     {
-        if (ImGui.Button(Localization.UpdateDependencyState, new Vector2(-1, 0)))
-            DependenciesService.Refresh();
-
         ImGui.TextWrapped(Localization.DependenciesDescription);
 
         ImGui.Separator();
@@ -188,6 +188,8 @@ public class MainWindow : Window, IDisposable
 
         if (ImGui.Checkbox("Wait for plugin data to load", ref waitForPluginData))
             DependenciesService.SetWaitForPluginData(waitForPluginData);
+        ImGui.SameLine();
+        ImGuiComponents.HelpMarker(Localization.WaitForLoadDescription);
 
         ImGui.Separator();
 

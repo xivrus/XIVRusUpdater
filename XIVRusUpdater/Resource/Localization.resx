@@ -454,14 +454,15 @@
     <value>Dependencies</value>
   </data>
   <data name="UpdateDependencyState" xml:space="preserve">
-    <value>Update dependency state</value>
+    <value>Update dependencies</value>
   </data>
   <data name="DependenciesDescription" xml:space="preserve">
-    <value>XIVRus requires additional configuration to work.
-‘Wait for plugin to load’ ensures that the plugin is loaded early; this is used to translate certain files that are only loaded once.
-Penumbra is a versatile modding tool used to implement the Cyrillic font; it also contains translated in-game textures.</value>
+    <value>XIVRus requires additional configuration to work.</value>
   </data>
   <data name="PenumbraDescription" xml:space="preserve">
-    <value>It ensures that the game displays Cyrillic text correctly and also allows us to translate the game’s textures into Russian.</value>
+    <value>A versatile tool for modifying game files, used to implement Cyrillic fonts; it also facilitates the translation of in-game textures.</value>
+  </data>
+  <data name="WaitForLoadDescription" xml:space="preserve">
+    <value>Ensures that the plugin is loaded early; this is necessary for translating certain files that are only loaded once.</value>
   </data>
 </root>

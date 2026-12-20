@@ -304,9 +304,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на XIVRus requires additional configuration to work.
-        ///‘Wait for plugin to load’ ensures that the plugin is loaded early; this is used to translate certain files that are only loaded once.
-        ///Penumbra is a versatile modding tool used to implement the Cyrillic font; it also contains translated in-game textures..
+        ///   Ищет локализованную строку, похожую на XIVRus requires additional configuration to work..
         /// </summary>
         internal static string DependenciesDescription {
             get {
@@ -729,7 +727,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на It ensures that the game displays Cyrillic text correctly and also allows us to translate the game’s textures into Russian..
+        ///   Ищет локализованную строку, похожую на A versatile tool for modifying game files, used to implement Cyrillic fonts; it also facilitates the translation of in-game textures..
         /// </summary>
         internal static string PenumbraDescription {
             get {
@@ -1053,7 +1051,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Update dependency state.
+        ///   Ищет локализованную строку, похожую на Update dependencies.
         /// </summary>
         internal static string UpdateDependencyState {
             get {
@@ -1067,6 +1065,15 @@ namespace XIVRusUpdater.Resource {
         internal static string UpdateSection {
             get {
                 return ResourceManager.GetString("UpdateSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Ensures that the plugin is loaded early; this is necessary for translating certain files that are only loaded once..
+        /// </summary>
+        internal static string WaitForLoadDescription {
+            get {
+                return ResourceManager.GetString("WaitForLoadDescription", resourceCulture);
             }
         }
         
