@@ -655,15 +655,6 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на LazyLoot.
-        /// </summary>
-        internal static string LazyLootPlugin {
-            get {
-                return ResourceManager.GetString("LazyLootPlugin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на Lifestream.
         /// </summary>
         internal static string LifestreamPlugin {

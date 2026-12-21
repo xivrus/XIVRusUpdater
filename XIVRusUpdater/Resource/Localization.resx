@@ -369,9 +369,6 @@
   <data name="DebugOpen" xml:space="preserve">
     <value>Open debug</value>
   </data>
-  <data name="LazyLootPlugin" xml:space="preserve">
-    <value>LazyLoot</value>
-  </data>
   <data name="ThirdPartyDescription" xml:space="preserve">
     <value>If the specified plugin does not work correctly due to the use of a translation, enable this component.</value>
   </data>
