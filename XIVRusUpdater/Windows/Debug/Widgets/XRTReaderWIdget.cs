@@ -1,5 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.ImGuiFileDialog;
+using Dalamud.Interface.Utility.Raii;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,43 +65,44 @@ public class XRTReaderWIdget : IDebugWindowWidget
 
         var columnCount = rows.First().Value.Count();
 
-        if (!ImGui.BeginTable("##XrtTable", columnCount + 1, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable | ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY))
+        const float defaultWidth = 400.0f;
+
+        using (var table = ImRaii.Table("##XrtTable", columnCount + 1, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable | ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY))
         {
-            return;
-        }
+            if (!table)
+                return;
 
-        ImGui.TableSetupColumn("Row ID", ImGuiTableColumnFlags.WidthFixed, 80);
-
-        for (var column = 0; column < columnCount; column++)
-        {
-            ImGui.TableSetupColumn($"Column {column}", ImGuiTableColumnFlags.WidthStretch);
-        }
-
-        ImGui.TableHeadersRow();
-
-        foreach (var (rowId, columns) in rows)
-        {
-            ImGui.TableNextRow();
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(rowId.ToString());
+            ImGui.TableSetupColumn("Row ID", ImGuiTableColumnFlags.WidthFixed, 120f);
 
             for (var column = 0; column < columnCount; column++)
             {
+                ImGui.TableSetupColumn($"#{column}", ImGuiTableColumnFlags.WidthFixed, defaultWidth);
+            }
+
+            ImGui.TableHeadersRow();
+
+            foreach (var (rowId, columns) in rows)
+            {
+                ImGui.TableNextRow();
+
                 ImGui.TableNextColumn();
+                ImGui.TextUnformatted(rowId.ToString());
 
-                if (column >= columns.Length)
+                for (var column = 0; column < columnCount; column++)
                 {
-                    ImGui.TextDisabled("-");
-                    continue;
+                    ImGui.TableNextColumn();
+
+                    if (column >= columns.Length)
+                    {
+                        ImGui.TextDisabled("-");
+                        continue;
+                    }
+
+                    var value = new ReadOnlySeString(columns[column].Bytes[..^1]).ToMacroString();
+                    
+                    ImGui.TextWrapped(value);
                 }
-
-                var value = columns[column];
-
-                ImGui.TextUnformatted(value.Bytes);
             }
         }
-
-        ImGui.EndTable();
     }
 }
