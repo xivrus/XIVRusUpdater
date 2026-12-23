@@ -36,6 +36,7 @@ public class LoginState : IDisposable
             PlayerId = playerState.ContentId;
             IsLoggedIn = true;
             Login?.Invoke();
+            return;
         }
 
         Plugin.Log.Error("Failed to recieve player data");

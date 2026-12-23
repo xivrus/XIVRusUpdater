@@ -56,7 +56,7 @@ public unsafe class FormatHooks : IDisposable
         if (formatString.IsEmpty || formatString.IsTextOnly())
             return formatHook!.Original(thisPtr, input, parameter, output);
 
-        if(true)
+        if(false)
         {
             using var rssb = new RentedSeStringBuilder();
 
