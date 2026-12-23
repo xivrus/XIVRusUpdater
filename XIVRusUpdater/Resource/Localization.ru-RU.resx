@@ -465,4 +465,52 @@
   <data name="SupportUS" xml:space="preserve">
     <value>Поддержите нас</value>
   </data>
+  <data name="CharacterAddressCase" xml:space="preserve">
+    <value>Падеж</value>
+  </data>
+  <data name="CharacterAddressName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="CharacterAddressSurname" xml:space="preserve">
+    <value>Фамилия</value>
+  </data>
+  <data name="CharacterAddressNominative" xml:space="preserve">
+    <value>Именительный падеж</value>
+  </data>
+  <data name="CharacterAddressGenitive" xml:space="preserve">
+    <value>Родительный падеж</value>
+  </data>
+  <data name="CharacterAddressDative" xml:space="preserve">
+    <value>Дательный падеж</value>
+  </data>
+  <data name="CharacterAddressAccusative" xml:space="preserve">
+    <value>Винительный падеж</value>
+  </data>
+  <data name="CharacterAddressInstrumental" xml:space="preserve">
+    <value>Творительный падеж</value>
+  </data>
+  <data name="CharacterAddressPrepositional" xml:space="preserve">
+    <value>Предложный падеж</value>
+  </data>
+  <data name="CharacterAddressNominativePhrase" xml:space="preserve">
+    <value>Это {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressGenitivePhrase" xml:space="preserve">
+    <value>Без {0} {1} мне не в радость.</value>
+  </data>
+  <data name="CharacterAddressDativePhrase" xml:space="preserve">
+    <value>Я часто пишу {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressAccusativePhrase" xml:space="preserve">
+    <value>Я всегда рад видеть {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressInstrumentalPhrase" xml:space="preserve">
+    <value>Мы с {0} {1} друзья.</value>
+  </data>
+  <data name="CharacterAddressPrepositionalPhrase" xml:space="preserve">
+    <value>Я ничего не знаю о {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressHeader" xml:space="preserve">
+    <value>Обращения к персонажу</value>
+  </data>
 </root>
