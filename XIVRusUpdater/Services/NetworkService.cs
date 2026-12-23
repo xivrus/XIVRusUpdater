@@ -44,20 +44,6 @@ public class NetworkService
         return client;
     }
 
-    private static IEnumerable<string> GetBranchSources()
-    {
-        var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
-
-        if (engine == null || string.IsNullOrWhiteSpace(engine.ApiUrl))
-            return Array.Empty<string>();
-
-        var branch = Plugin.Instance.Configuration.Channel == UpdateChannel.Beta ? "test" : "release";
-        var engineUrl = $"{engine.ApiUrl.TrimEnd('/')}/branches/{branch}.json";
-
-        return Plugin.Instance.Configuration.Channel == UpdateChannel.Beta ? [engineUrl]
-        : [engineUrl, $"https://github.com/xivrus/xiv_ru_weblate/releases/latest/download/{branch}.json"];
-    }
-
     private static async Task<TranslationManifest?> FetchBranchAsync(string source, CancellationToken cancellationToken)
     {
         try
@@ -86,7 +72,7 @@ public class NetworkService
 
     private async Task<TranslationManifest?> RefreshBranchStatusAsync(CancellationToken token)
     {
-        var sources = GetBranchSources().Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray();
+        var sources = UpdateService.GetBranchSources().Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray();
 
         if (sources.Length == 0)
             return null;
@@ -193,169 +179,6 @@ public class NetworkService
         }
     }
 
-    public async Task DownloadLatestModAsync(CancellationToken token)
-    {
-        try
-        {
-            var release = Plugin.State.LastRemoteStatus;
-            if (release == null)
-                return;
-
-            var targetDir = Plugin.PenumbraApi.GetDefaultDirectory() ?? Path.GetTempPath();
-
-            var download = await DownloadVerifiedAsync(release.ModpackUrls, release.ModpackHash, targetDir, Plugin.State.Penumbra.Download, token);
-
-            if (download is not { } file)
-                return;
-
-            Plugin.Log.Info($"Downloading {Path.GetFileName(file.Path)} successful complete (hash verified: {file.Verified})");
-
-            token.ThrowIfCancellationRequested();
-
-            if (!await InstallDownloadedPenumbraAsync(file.Path, token))
-            {
-                TryDelete(file.Path);
-                return;
-            }
-
-            Plugin.State.Penumbra.Version = Plugin.Instance.Configuration.LastInstalledPenumbra = release.ModpackVersion;
-            Plugin.State.Penumbra.UpdateAvailable = false;
-
-            OnPenumbraInstalled?.Invoke();
-        }
-        catch(OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            Plugin.Log.Warning("Modpack download canceled");
-        }
-        catch(Exception ex)
-        {
-            Plugin.Log.Error(ex, "Error in modpack download");
-            Plugin.Notification.Error(Localization.Error_ModpackDownload);
-        }
-    }
-
-    public async Task DownloadLatestTranslationAsync(CancellationToken token)
-    {
-        try
-        {
-            var release = Plugin.State.LastRemoteStatus;
-            if (release == null)
-                return;
-
-            var download = await DownloadVerifiedAsync(release.TranslationUrls, release.TranslationHash, Path.GetTempPath(), Plugin.State.Translation.Download, token);
-
-            if (download is not { } file)
-                return;
-
-            try
-            {
-                token.ThrowIfCancellationRequested();
-
-                var installed = await InstallDownloadedVersionAsync(file.Path, file.Verified);
-                if (!installed)
-                    return;
-
-                Plugin.State.Translation.Version = Plugin.Instance.Configuration.LastInstalledVersion = release.TranslationVersion;
-                Plugin.State.Translation.UpdateAvailable = false;
-                Plugin.State.Translation.Installed = true;
-
-                OnTranslationInstalled?.Invoke();
-            }
-            finally
-            {
-                TryDelete(file.Path);
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            Plugin.Log.Warning("Translation download canceled");
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Error(ex, "Error in translation download");
-            Plugin.Notification.Error(Localization.Error_TranslationDownload);
-        }
-    }
-
-    public async Task<bool> InstallDownloadedVersionAsync(string filePath, bool cleanInstall)
-    {
-        var resourceDir = Plugin.ExcelLayer.parser.GetResourceDir();
-
-        try
-        {
-            if (!cleanInstall)
-            {
-                Plugin.Log.Debug("Clean install picked");
-                await ExtractFirePatchAsync(filePath, resourceDir);
-                return true;
-            }
-
-            Plugin.Log.Debug("Existing install picked");
-            var newDir = resourceDir + ".new";
-            if (Directory.Exists(newDir)) 
-                Directory.Delete(newDir, true);
-
-            await ExtractFirePatchAsync(filePath, newDir);
-
-            if (Directory.Exists(resourceDir)) 
-                Directory.Delete(resourceDir, true);
-            Directory.Move(newDir, resourceDir);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Error($"Failed to install transaltion: {ex}");
-            Plugin.Notification.Error(Localization.Error_UnpackTranslation);
-            return false;
-        }
-    }
-
-    public async Task<bool> InstallDownloadedPenumbraAsync(string filePath, CancellationToken ct)
-    {
-        var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
-
-        Plugin.PenumbraApi.DeleteMod(engine!.ModName);
-
-        _ = Plugin.PenumbraApi.WaitForModAddedAsync(engine.ModName, filePath, ct);
-
-        bool isInstall = await Plugin.PenumbraApi.InstallMod(filePath, ct);
-
-        Plugin.Log.Information($"Modpack has been queued for installation in Penumbra. Status: {isInstall}");
-        Plugin.Notification.Information(Localization.Information_WaitUnpack);
-        
-        return isInstall;
-    }
-
-    private static async Task ExtractFirePatchAsync(string zipPath, string resourceDir)
-    {
-        Directory.CreateDirectory(resourceDir);
-
-        using var archive = ZipFile.OpenRead(zipPath);
-
-        var root = Path.GetFullPath(resourceDir);
-
-        foreach (var entry in archive.Entries)
-        {
-            if (string.IsNullOrEmpty(entry.Name))
-                continue;
-
-            var destinationPath = Path.GetFullPath(Path.Combine(resourceDir, entry.FullName));
-
-            if (!destinationPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidDataException($"Invalid path in archive: {entry.FullName}");
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
-
-            using var input = entry.Open();
-
-            await using var output = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1024 * 64, useAsync: true);
-
-            await input.CopyToAsync(output);
-        }
-    }
-
     public async Task<bool> RefreshAsync(CancellationToken cancellationToken)
     {
         string? installedTranslationVersion = null;
@@ -441,6 +264,90 @@ public class NetworkService
 
             if (!string.IsNullOrWhiteSpace(penumbraVersion))
                 Plugin.Instance.Configuration.LastInstalledPenumbra = penumbraVersion;
+        }
+    }
+
+    public async Task DownloadLatestModAsync(CancellationToken token)
+    {
+        try
+        {
+            var release = Plugin.State.LastRemoteStatus;
+            if (release == null)
+                return;
+
+            var targetDir = Plugin.PenumbraApi.GetDefaultDirectory() ?? Path.GetTempPath();
+
+            var download = await DownloadVerifiedAsync(release.ModpackUrls, release.ModpackHash, targetDir, Plugin.State.Penumbra.Download, token);
+
+            if (download is not { } file)
+                return;
+
+            Plugin.Log.Info($"Downloading {Path.GetFileName(file.Path)} successful complete (hash verified: {file.Verified})");
+
+            token.ThrowIfCancellationRequested();
+
+            if (!await UpdateService.InstallDownloadedPenumbraAsync(file.Path, token))
+            {
+                UpdateFileHelper.TryDelete(file.Path);
+                return;
+            }
+
+            Plugin.State.Penumbra.Version = Plugin.Instance.Configuration.LastInstalledPenumbra = release.ModpackVersion;
+            Plugin.State.Penumbra.UpdateAvailable = false;
+
+            OnPenumbraInstalled?.Invoke();
+        }
+        catch(OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            Plugin.Log.Warning("Modpack download canceled");
+        }
+        catch(Exception ex)
+        {
+            Plugin.Log.Error(ex, "Error in modpack download");
+            Plugin.Notification.Error(Localization.Error_ModpackDownload);
+        }
+    }
+
+    public async Task DownloadLatestTranslationAsync(CancellationToken token)
+    {
+        try
+        {
+            var release = Plugin.State.LastRemoteStatus;
+            if (release == null)
+                return;
+
+            var download = await DownloadVerifiedAsync(release.TranslationUrls, release.TranslationHash, Path.GetTempPath(), Plugin.State.Translation.Download, token);
+
+            if (download is not { } file)
+                return;
+
+            try
+            {
+                token.ThrowIfCancellationRequested();
+
+                var installed = await UpdateService.InstallDownloadedVersionAsync(file.Path, file.Verified);
+                if (!installed)
+                    return;
+
+                Plugin.State.Translation.Version = Plugin.Instance.Configuration.LastInstalledVersion = release.TranslationVersion;
+                Plugin.State.Translation.UpdateAvailable = false;
+                Plugin.State.Translation.Installed = true;
+
+                OnTranslationInstalled?.Invoke();
+            }
+            finally
+            {
+                UpdateFileHelper.TryDelete(file.Path);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            Plugin.Log.Warning("Translation download canceled");
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Error(ex, "Error in translation download");
+            Plugin.Notification.Error(Localization.Error_TranslationDownload);
         }
     }
 
@@ -546,7 +453,7 @@ public class NetworkService
         };
     }
 
-    public async Task<bool> DownloadRemoteAsync(string url, string targetFile, DownloadState state, CancellationToken token)
+    public static async Task<bool> DownloadRemoteAsync(string url, string targetFile, DownloadState state, CancellationToken token)
     {
         state.IsDownloading = true;
         state.CurrentSource = url;
@@ -587,22 +494,7 @@ public class NetworkService
         }
     }
 
-    private static async Task<string> ComputeSha256Async(string path, CancellationToken token)
-    {
-        await using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
-        return Convert.ToHexString(await SHA256.HashDataAsync(fs, token));
-    }
-
-    private static void TryDelete(string path)
-    {
-        try { 
-            if (File.Exists(path)) 
-                File.Delete(path); 
-        } 
-        catch { }
-    }
-
-    private async Task<VerifiedDownload?> DownloadVerifiedAsync(IEnumerable<string> sources, string? expectedHash, string targetDir, DownloadState state, CancellationToken token)
+    private static async Task<VerifiedDownload?> DownloadVerifiedAsync(IEnumerable<string> sources, string? expectedHash, string targetDir, DownloadState state, CancellationToken token)
     {
         var all = sources.ToList();
         if (all.Count == 0)
@@ -631,7 +523,7 @@ public class NetworkService
                     if (string.IsNullOrWhiteSpace(expectedHash))
                         return new VerifiedDownload(target, false);
 
-                    var actual = await ComputeSha256Async(target, token);
+                    var actual = await UpdateFileHelper.ComputeSha256Async(target, token);
                     if (string.Equals(actual, expectedHash.Trim(), StringComparison.OrdinalIgnoreCase))
                         return new VerifiedDownload(target, true);
 
@@ -640,7 +532,7 @@ public class NetworkService
                     failed.Add(source.Url);
                 }
 
-                TryDelete(target);
+                UpdateFileHelper.TryDelete(target);
             }
 
             Plugin.Log.Warning("Download attempt failed");
@@ -661,4 +553,119 @@ public class NetworkService
     }
 
     private readonly record struct VerifiedDownload(string Path, bool Verified);
+}
+
+public static class UpdateFileHelper
+{
+    public static async Task<string> ComputeSha256Async(string path, CancellationToken token)
+    {
+        await using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
+        return Convert.ToHexString(await SHA256.HashDataAsync(fs, token));
+    }
+
+    public static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch { }
+    }
+
+    public static async Task ExtractFirePatchAsync(string zipPath, string resourceDir)
+    {
+        Directory.CreateDirectory(resourceDir);
+
+        using var archive = ZipFile.OpenRead(zipPath);
+
+        var root = Path.GetFullPath(resourceDir);
+
+        foreach (var entry in archive.Entries)
+        {
+            if (string.IsNullOrEmpty(entry.Name))
+                continue;
+
+            var destinationPath = Path.GetFullPath(Path.Combine(resourceDir, entry.FullName));
+
+            if (!destinationPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Invalid path in archive: {entry.FullName}");
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+
+            using var input = entry.Open();
+
+            await using var output = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1024 * 64, useAsync: true);
+
+            await input.CopyToAsync(output);
+        }
+    }
+}
+
+public class UpdateService
+{
+    public static IEnumerable<string> GetBranchSources()
+    {
+        var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
+
+        if (engine == null || string.IsNullOrWhiteSpace(engine.ApiUrl))
+            return Array.Empty<string>();
+
+        var branch = Plugin.Instance.Configuration.Channel == UpdateChannel.Beta ? "test" : "release";
+        var engineUrl = $"{engine.ApiUrl.TrimEnd('/')}/branches/{branch}.json";
+
+        return Plugin.Instance.Configuration.Channel == UpdateChannel.Beta ? [engineUrl]
+        : [engineUrl, $"https://github.com/xivrus/xiv_ru_weblate/releases/latest/download/{branch}.json"];
+    }
+
+    public static async Task<bool> InstallDownloadedVersionAsync(string filePath, bool cleanInstall)
+    {
+        var resourceDir = Plugin.ExcelLayer.parser.GetResourceDir();
+
+        try
+        {
+            if (!cleanInstall)
+            {
+                Plugin.Log.Debug("Clean install picked");
+                await UpdateFileHelper.ExtractFirePatchAsync(filePath, resourceDir);
+                return true;
+            }
+
+            Plugin.Log.Debug("Existing install picked");
+            var newDir = resourceDir + ".new";
+            if (Directory.Exists(newDir))
+                Directory.Delete(newDir, true);
+
+            await UpdateFileHelper.ExtractFirePatchAsync(filePath, newDir);
+
+            if (Directory.Exists(resourceDir))
+                Directory.Delete(resourceDir, true);
+            Directory.Move(newDir, resourceDir);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Error($"Failed to install transaltion: {ex}");
+            Plugin.Notification.Error(Localization.Error_UnpackTranslation);
+            return false;
+        }
+    }
+
+    public static async Task<bool> InstallDownloadedPenumbraAsync(string filePath, CancellationToken ct)
+    {
+        var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
+
+        Plugin.PenumbraApi.DeleteMod(engine!.ModName);
+
+        _ = Plugin.PenumbraApi.WaitForModAddedAsync(engine.ModName, filePath, ct);
+
+        bool isInstall = await Plugin.PenumbraApi.InstallMod(filePath, ct);
+
+        Plugin.Log.Information($"Modpack has been queued for installation in Penumbra. Status: {isInstall}");
+        Plugin.Notification.Information(Localization.Information_WaitUnpack);
+
+        return isInstall;
+    }
 }
