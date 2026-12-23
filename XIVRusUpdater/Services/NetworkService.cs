@@ -70,7 +70,7 @@ public class NetworkService
         }
     }
 
-    private async Task<TranslationManifest?> RefreshBranchStatusAsync(CancellationToken token)
+    private static async Task<TranslationManifest?> RefreshBranchStatusAsync(CancellationToken token)
     {
         var sources = UpdateService.GetBranchSources().Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray();
 
@@ -179,7 +179,7 @@ public class NetworkService
         }
     }
 
-    public async Task<bool> RefreshAsync(CancellationToken cancellationToken)
+    public static async Task<bool> RefreshAsync(CancellationToken cancellationToken)
     {
         string? installedTranslationVersion = null;
         string? penumbraVersion = null;
@@ -611,7 +611,7 @@ public class UpdateService
         var engine = TranslationEngines.Get(Plugin.Instance.Configuration.EngineId);
 
         if (engine == null || string.IsNullOrWhiteSpace(engine.ApiUrl))
-            return Array.Empty<string>();
+            return [];
 
         var branch = Plugin.Instance.Configuration.Channel == UpdateChannel.Beta ? "test" : "release";
         var engineUrl = $"{engine.ApiUrl.TrimEnd('/')}/branches/{branch}.json";

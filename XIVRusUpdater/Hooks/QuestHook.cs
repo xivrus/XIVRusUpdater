@@ -48,7 +48,7 @@ public unsafe class QuestHook : IDisposable
         if (!parser.IsSheetLoaded(sheetPath))
             return hook!.Original(@this, text, target, value);
 
-        if (hook.Original(@this, text, target, value))
+        if (hook!.Original(@this, text, target, value))
             return true;
 
         var sheet = dataManager.GetExcelSheet<RawRow>(name: sheetPath);

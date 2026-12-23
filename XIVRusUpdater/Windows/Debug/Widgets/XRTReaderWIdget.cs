@@ -63,45 +63,44 @@ public class XRTReaderWIdget : IDebugWindowWidget
     {
         var rows = _resource!.Rows;
 
-        var columnCount = rows.First().Value.Count();
+        var columnCount = rows.First().Value.Length;
 
         const float defaultWidth = 400.0f;
 
-        using (var table = ImRaii.Table("##XrtTable", columnCount + 1, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable | ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY))
-        {
-            if (!table)
-                return;
+        using var table = ImRaii.Table("##XrtTable", columnCount + 1, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable | ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY);
+        
+        if (!table)
+            return;
 
-            ImGui.TableSetupColumn("Row ID", ImGuiTableColumnFlags.WidthFixed, 120f);
+        ImGui.TableSetupColumn("Row ID", ImGuiTableColumnFlags.WidthFixed, 120f);
+
+        for (var column = 0; column < columnCount; column++)
+        {
+            ImGui.TableSetupColumn($"#{column}", ImGuiTableColumnFlags.WidthFixed, defaultWidth);
+        }
+
+        ImGui.TableHeadersRow();
+
+        foreach (var (rowId, columns) in rows)
+        {
+            ImGui.TableNextRow();
+
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(rowId.ToString());
 
             for (var column = 0; column < columnCount; column++)
             {
-                ImGui.TableSetupColumn($"#{column}", ImGuiTableColumnFlags.WidthFixed, defaultWidth);
-            }
-
-            ImGui.TableHeadersRow();
-
-            foreach (var (rowId, columns) in rows)
-            {
-                ImGui.TableNextRow();
-
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted(rowId.ToString());
 
-                for (var column = 0; column < columnCount; column++)
+                if (column >= columns.Length || columns[column].Bytes is not { Length: > 0 } bytes)
                 {
-                    ImGui.TableNextColumn();
-
-                    if (column >= columns.Length)
-                    {
-                        ImGui.TextDisabled("-");
-                        continue;
-                    }
-
-                    var value = new ReadOnlySeString(columns[column].Bytes[..^1]).ToMacroString();
-                    
-                    ImGui.TextWrapped(value);
+                    ImGui.TextDisabled("-");
+                    continue;
                 }
+
+                var value = new ReadOnlySeString(bytes[..^1]).ToMacroString();
+
+                ImGui.TextWrapped(value);
             }
         }
     }

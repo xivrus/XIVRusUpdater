@@ -111,12 +111,11 @@ public class MainWindow : Window, IDisposable
 
         if (!string.IsNullOrEmpty(Plugin.State.LastChangelog))
         {
-            using (var header = ImRaii.Header(Localization.LastChangelog, ImGuiTreeNodeFlags.None))
+            using var header = ImRaii.Header(Localization.LastChangelog, ImGuiTreeNodeFlags.None);
+            
+            if (header.Success)
             {
-                if (header.Success)
-                {
-                    ImGui.TextWrapped(Plugin.State.LastChangelog);
-                }
+                ImGui.TextWrapped(Plugin.State.LastChangelog);
             }
         }
 
@@ -288,7 +287,7 @@ public class MainWindow : Window, IDisposable
         return OverallStatus.Ok;
     }
 
-    private void DrawStatusBanner()
+    private static void DrawStatusBanner()
     {
         var status = GetOverallStatus();
         
@@ -320,15 +319,13 @@ public class MainWindow : Window, IDisposable
 
         using (ImRaii.PushColor(ImGuiCol.ChildBg, color * new Vector4(1, 1, 1, 0.15f)))
         {
-            using (var child = ImRaii.Child("StatusBanner", new Vector2(-1, 50 * ImGuiHelpers.GlobalScale), true))
+            using var child = ImRaii.Child("StatusBanner", new Vector2(-1, 50 * ImGuiHelpers.GlobalScale), true);
+            if (child.Success)
             {
-                if (child.Success)
+                using (ImRaii.PushColor(ImGuiCol.Text, color))
                 {
-                    using (ImRaii.PushColor(ImGuiCol.Text, color))
-                    {
-                        ImGui.SetCursorPosY(15);
-                        ImGui.TextUnformatted(text);
-                    }
+                    ImGui.SetCursorPosY(15);
+                    ImGui.TextUnformatted(text);
                 }
             }
         }

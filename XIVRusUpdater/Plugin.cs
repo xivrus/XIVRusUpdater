@@ -46,13 +46,13 @@ public sealed class Plugin : IDalamudPlugin
     internal static Plugin Instance { get; private set; } = null!;
 
     private const string CommandName = "/xivrus";
-    ISharedImmediateTexture? texture;
-    IReadOnlyTitleScreenMenuEntry? screenMenuEntry;
+    private ISharedImmediateTexture? texture;
+    private IReadOnlyTitleScreenMenuEntry? screenMenuEntry;
 
     public Configuration Configuration { get; init; }
     public CancellationToken LifetimeToken => lifetime.Token;
     private readonly CancellationTokenSource lifetime = new();
-    private Task? updateLoop;
+    private readonly Task? updateLoop;
 
     public readonly WindowSystem windowSystem = new("XIV Rus Updater");
     private readonly ConfigWindow configWindow;
@@ -221,7 +221,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public Task ForceUpdateCheck() => networkService.CheckForUpdates(lifetime.Token);
 
-    public void UpdateTranslation() => ExcelLayer.parser.Reload();
+    public static void UpdateTranslation() => ExcelLayer.parser.Reload();
 
     public void ToggleMainUIWithSettings()
     {
