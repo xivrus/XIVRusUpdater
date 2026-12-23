@@ -889,6 +889,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Support us.
+        /// </summary>
+        internal static string SupportUS {
+            get {
+                return ResourceManager.GetString("SupportUS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на System Status.
         /// </summary>
         internal static string SystemStatus {

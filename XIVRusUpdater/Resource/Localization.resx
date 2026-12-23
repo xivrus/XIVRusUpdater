@@ -462,4 +462,7 @@
   <data name="WaitForLoadDescription" xml:space="preserve">
     <value>Ensures that the plugin is loaded early; this is necessary for translating certain files that are only loaded once.</value>
   </data>
+  <data name="SupportUS" xml:space="preserve">
+    <value>Support us</value>
+  </data>
 </root>

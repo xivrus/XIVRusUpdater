@@ -5,6 +5,7 @@ using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using Dalamud.Utility;
 using ECommons.DalamudServices;
 using System;
 using System.Collections.Generic;
@@ -46,7 +47,7 @@ public class MainWindow : Window, IDisposable
         TitleBarButtons.Add(new TitleBarButton
         {
             Icon = FontAwesomeIcon.Cog,
-            Priority = 0,
+            Priority = 1,
             Click = _ =>
             {
                 showSettings = !showSettings;
@@ -54,6 +55,20 @@ public class MainWindow : Window, IDisposable
             ShowTooltip = () =>
             {
                 ImGui.SetTooltip(Localization.OpenConfiguration);
+            }
+        });
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Icon = FontAwesomeIcon.Heart,
+            Priority = 0,
+            Click = _ =>
+            {
+                Util.OpenLink("https://xivrus.ru/donate");
+            },
+            ShowTooltip = () =>
+            {
+                ImGui.SetTooltip(Localization.SupportUS);
             }
         });
     }

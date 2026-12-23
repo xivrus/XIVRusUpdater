@@ -462,4 +462,7 @@
   <data name="WaitForLoadDescription" xml:space="preserve">
     <value>Обеспечивает раннюю загрузку плагина; это необходимо для перевода определённых файлов, которые загружаются только один раз.</value>
   </data>
+  <data name="SupportUS" xml:space="preserve">
+    <value>Поддержите нас</value>
+  </data>
 </root>
