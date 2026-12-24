@@ -39,6 +39,9 @@ public unsafe class FormatHooks : IDisposable
 
         state.Login += EnableAll;
         state.Logout += DisableAll;
+
+        if (state.IsLoggedIn)
+            EnableAll();
     }
 
     public void EnableAll() => formatHook?.Enable();
@@ -58,17 +61,27 @@ public unsafe class FormatHooks : IDisposable
     private bool FormatDetour(TextModule* thisPtr, CStringPointer input, StdDeque<TextParameter>* parameter, Utf8String* output)
     {
         var formatString = input.AsReadOnlySeString();
+        bool shouldPringLog = formatString.ToMacroString().StartsWith("[nom:");
+
+        if(shouldPringLog)
+            Plugin.Log.Info($"Input string to format: {formatString.ToMacroString()}");
 
         if (formatString.IsEmpty || formatString.IsTextOnly())
             return formatHook!.Original(thisPtr, input, parameter, output);
 
+        if (shouldPringLog)
+            Plugin.Log.Info("MacroString contain something except Text");
         using var rssb = new RentedSeStringBuilder();
 
         try
         {
+            
             var builder = rssb.Builder;
-
+            if (shouldPringLog)
+                Plugin.Log.Info("Before payloads");
             ResolvePayloads(ref builder, formatString);
+            if (shouldPringLog)
+                Plugin.Log.Info("After payloads");
 
             fixed (byte* newInput = rssb.GetViewAsSpan())
                 return formatHook!.Original(thisPtr, newInput, parameter, output);

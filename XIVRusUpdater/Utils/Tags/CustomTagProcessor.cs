@@ -27,7 +27,7 @@ public sealed class CustomTagProcessor
                 break;
             }
             builder.Append(new ReadOnlySeStringSpan(text[..start]));
-            text = text[(start + 2)..];
+            text = text[start..];
 
             int end = text.IndexOf("}}"u8);
             if(end == -1)
