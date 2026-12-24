@@ -212,11 +212,18 @@ public class ConfigWindow : Window, IDisposable
             {
                 var useCustomAddress = _config.EnableCustomAddress;
 
-                if(ImGui.Checkbox(Localization.CharacterAddressEnable, ref useCustomAddress))
+                if(ImGui.Checkbox(Localization.Enable, ref useCustomAddress))
                 {
                     _config.EnableCustomAddress = useCustomAddress;
                     _config.Save();
                 }
+
+                using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+                {
+                    ImGui.TextWrapped(Localization.CharacterAddressDisclaimer);
+                }
+
+                ImGui.Separator();
 
                 DrawCharacterAddressEditor(_config.currentAddress);
             }
@@ -372,7 +379,9 @@ public class ConfigWindow : Window, IDisposable
 
             ImGui.TableSetColumnIndex(0);
 
-            ImGui.TextUnformatted(item.Display);
+            ImGui.SetWindowFontScale(1.5f);
+            ImGui.TextDisabled(item.Display);
+            ImGui.SetWindowFontScale(1.0f);
 
             var phraseName = !string.IsNullOrEmpty(name) ? name : "Name";
             var phraseSurName = !string.IsNullOrEmpty(surname) ? surname : "Surname";

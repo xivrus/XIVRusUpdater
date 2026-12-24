@@ -268,11 +268,11 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Use case-inflected forms when addressing the character.
+        ///   Ищет локализованную строку, похожую на Only the name by which the NPCs address you in dialogue will change; your character’s actual nickname will remain the same..
         /// </summary>
-        internal static string CharacterAddressEnable {
+        internal static string CharacterAddressDisclaimer {
             get {
-                return ResourceManager.GetString("CharacterAddressEnable", resourceCulture);
+                return ResourceManager.GetString("CharacterAddressDisclaimer", resourceCulture);
             }
         }
         
@@ -295,7 +295,7 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Forms of address to a character.
+        ///   Ищет локализованную строку, похожую на Substituting an arbitrary name in dialogues.
         /// </summary>
         internal static string CharacterAddressHeader {
             get {
@@ -543,6 +543,15 @@ namespace XIVRusUpdater.Resource {
         internal static string EmotesDescription {
             get {
                 return ResourceManager.GetString("EmotesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enable.
+        /// </summary>
+        internal static string Enable {
+            get {
+                return ResourceManager.GetString("Enable", resourceCulture);
             }
         }
         

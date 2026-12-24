@@ -511,12 +511,15 @@
     <value>I know nothing about {0} {1}.</value>
   </data>
   <data name="CharacterAddressHeader" xml:space="preserve">
-    <value>Forms of address to a character</value>
+    <value>Substituting an arbitrary name in dialogues</value>
   </data>
   <data name="PersonalisedAppeals" xml:space="preserve">
     <value>Use personalised appeals</value>
   </data>
-  <data name="CharacterAddressEnable" xml:space="preserve">
-    <value>Use case-inflected forms when addressing the character</value>
+  <data name="Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="CharacterAddressDisclaimer" xml:space="preserve">
+    <value>Only the name by which the NPCs address you in dialogue will change; your character’s actual nickname will remain the same.</value>
   </data>
 </root>

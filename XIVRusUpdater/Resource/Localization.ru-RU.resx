@@ -511,12 +511,15 @@
     <value>Я ничего не знаю о {0} {1}.</value>
   </data>
   <data name="CharacterAddressHeader" xml:space="preserve">
-    <value>Обращения к персонажу</value>
+    <value>Подстановка пользовательского имени в диалогах</value>
   </data>
   <data name="PersonalisedAppeals" xml:space="preserve">
     <value>Использовать персональные обращения</value>
   </data>
-  <data name="CharacterAddressEnable" xml:space="preserve">
-    <value>Использовать обращения к персонажу по падежам</value>
+  <data name="Enable" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="CharacterAddressDisclaimer" xml:space="preserve">
+    <value>Изменится только имя, которым вас будут называть НИП в тексте диалогов, не влияет на настоящий ник персонажа.</value>
   </data>
 </root>
