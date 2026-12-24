@@ -513,4 +513,7 @@
   <data name="CharacterAddressHeader" xml:space="preserve">
     <value>Forms of address to a character</value>
   </data>
+  <data name="PersonalisedAppeals" xml:space="preserve">
+    <value>Use personalised appeals</value>
+  </data>
 </root>

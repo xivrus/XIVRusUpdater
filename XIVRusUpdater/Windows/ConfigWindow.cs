@@ -210,6 +210,14 @@ public class ConfigWindow : Window, IDisposable
         {
             if(header.Success)
             {
+                var useCustomAddress = _config.EnableCustomAddress;
+
+                if(ImGui.Checkbox("", ref useCustomAddress))
+                {
+                    _config.EnableCustomAddress = useCustomAddress;
+                    _config.Save();
+                }
+
                 DrawCharacterAddressEditor(_config.currentAddress);
             }
         }

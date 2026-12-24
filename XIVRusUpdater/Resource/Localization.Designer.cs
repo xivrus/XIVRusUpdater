@@ -916,6 +916,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Use personalised appeals.
+        /// </summary>
+        internal static string PersonalisedAppeals {
+            get {
+                return ResourceManager.GetString("PersonalisedAppeals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Place Names.
         /// </summary>
         internal static string PlaceNames {

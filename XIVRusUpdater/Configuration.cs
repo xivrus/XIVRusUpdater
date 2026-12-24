@@ -38,6 +38,8 @@ public class Configuration : IPluginConfiguration
     #endregion
 
     #region Appeals
+    public bool EnableCustomAddress { get; set } = true;
+
     [JsonProperty("Forms of address to the character")]
     public Dictionary<ulong, CharacterAddress> characterAddresses { get; set; } = new();
 
@@ -61,6 +63,13 @@ public class Configuration : IPluginConfiguration
             return character;
         }
     }
+
+    [JsonIgnore]
+    public bool UseCustomAddress => EnableCustomAddress && HasCustomAddress;
+
+    [JsonIgnore]
+    public bool HasCustomAddress => NominativeAddress is not null || GenitiveAddress is not null || AccusativeAddress is not null ||
+    DativeAddress is not null || InstrumentalAddress is not null || PrepositionalAddress is not null;
 
     [JsonIgnore]
     public string? NominativeAddress => currentAddress is { } address ? JoinAddress(address.NominativeName, address.NominativeSurName) : null;
