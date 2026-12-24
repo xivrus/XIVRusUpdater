@@ -16,6 +16,7 @@ using XIVRusUpdater.Core.Components;
 using XIVRusUpdater.Hooks;
 using XIVRusUpdater.Resource;
 using XIVRusUpdater.Services;
+using XIVRusUpdater.Utils.State;
 using XIVRusUpdater.Utils.States;
 using XIVRusUpdater.Windows;
 using XIVRusUpdater.Windows.Debug;
@@ -29,20 +30,23 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
     [PluginService] internal static INotificationManager NotificationManager { get; private set; } = null!;
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
-    [PluginService] internal static ISigScanner SigScanner { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IGameInteropProvider interopProvider { get; private set; } = null!;
     [PluginService] internal static ICondition condition { get; private set;  } = null!;
     [PluginService] internal static ITitleScreenMenu TitleScreenMenu { get; private set; } = null!;
     [PluginService] internal static ITextureProvider textureProvider { get; private set; } = null!;
+    [PluginService] internal static IClientState clientState { get; private set; } = null!;
+    [PluginService] internal static IPlayerState playerState { get; private set; } = null!;
 
     public static EXDHooks ExcelLayer { get; private set; } = null!;
     public static QuestHook questHook { get; private set; } = null!;
+    public static FormatHooks FormatHooks { get; private set; } = null!;
     
     internal static PenumbraService PenumbraApi { get; private set; } = null!;
     internal static NetworkService networkService { get; private set; } = null!;
     internal static NotificationService Notification { get; private set; } = null!;
     internal static UpdaterState State { get; private set; } = null!;
+    internal static LoginState Login { get; private set; } = null!;
     internal static Plugin Instance { get; private set; } = null!;
 
     private const string CommandName = "/xivrus";
@@ -75,8 +79,10 @@ public sealed class Plugin : IDalamudPlugin
         if (Configuration.AllowSayInEnglish)
             questHook.EnableAll();
         State = new UpdaterState();
+        Login = new LoginState();
+        FormatHooks = new FormatHooks(interopProvider, Login, Configuration);
+
         networkService = new NetworkService();
-        
         PenumbraApi = new PenumbraService(PluginInterface);
         
         configWindow = new ConfigWindow();
@@ -147,6 +153,8 @@ public sealed class Plugin : IDalamudPlugin
 
         ExcelLayer.Dispose();
         questHook.Dispose();
+        FormatHooks.Dispose();
+
         configWindow.Dispose();
         mainWindow.Dispose();
         downloadWindow.Dispose();

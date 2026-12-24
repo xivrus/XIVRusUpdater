@@ -37,6 +37,60 @@ public class Configuration : IPluginConfiguration
 
     #endregion
 
+    #region Appeals
+    public bool EnableCustomAddress { get; set; } = true;
+
+    [JsonProperty("Forms of address to the character")]
+    public Dictionary<ulong, CharacterAddress> characterAddresses { get; set; } = new();
+
+    [JsonIgnore]
+    public CharacterAddress? currentAddress
+    {
+        get
+        {
+            var login = Plugin.Login;
+
+            if (!login.IsLoggedIn || login.PlayerId is null)
+                return null;
+
+            var contentId = Plugin.Login.PlayerId!.Value;
+            if (!characterAddresses.TryGetValue(contentId, out var character))
+            {
+                character = new CharacterAddress();
+                characterAddresses[contentId] = character;
+            }
+
+            return character;
+        }
+    }
+
+    [JsonIgnore]
+    public bool UseCustomAddress => EnableCustomAddress && HasCustomAddress;
+
+    [JsonIgnore]
+    public bool HasCustomAddress => NominativeAddress is not null || GenitiveAddress is not null || AccusativeAddress is not null ||
+    DativeAddress is not null || InstrumentalAddress is not null || PrepositionalAddress is not null;
+
+    [JsonIgnore]
+    public string? NominativeAddress => currentAddress is { } address ? JoinAddress(address.NominativeName, address.NominativeSurName) : null;
+
+    [JsonIgnore]
+    public string? GenitiveAddress => currentAddress is { } address ? JoinAddress(address.GenitiveName, address.GenitiveSurName) : null;
+
+    [JsonIgnore]
+    public string? AccusativeAddress => currentAddress is { } address ? JoinAddress(address.AccusativeName, address.AccusativeSurName) : null;
+
+    [JsonIgnore]
+    public string? DativeAddress => currentAddress is { } address ? JoinAddress(address.DativeName, address.DativeSurName) : null;
+
+    [JsonIgnore]
+    public string? InstrumentalAddress => currentAddress is { } address ? JoinAddress(address.InstrumentalName, address.InstrumentalSurName) : null;
+
+    [JsonIgnore]
+    public string? PrepositionalAddress => currentAddress is { } address ? JoinAddress(address.PrepositionalName, address.PrepositionalSurName) : null;
+
+    #endregion
+
     #region State
 
     [JsonProperty("updateStates")]
@@ -111,7 +165,44 @@ public class Configuration : IPluginConfiguration
     {
         Plugin.PluginInterface.SavePluginConfig(this);
     }
+
+    private static string? JoinAddress(string? name, string? surname)
+    {
+        var state = Plugin.Login;
+        name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        surname = string.IsNullOrWhiteSpace(surname) ? null : surname.Trim();
+
+        return (name, surname) switch
+        {
+            (null, null) => null,
+            (not null, null) => $"{name} {state.PlayerSurname}",
+            (null, not null) => $"{state.PlayerName} {surname}",
+            _ => $"{name} {surname}"
+        };
+    }
 }
+
+public class CharacterAddress
+{
+    public string? NominativeName { get; set; }
+    public string? NominativeSurName { get; set; }
+
+    public string? GenitiveName { get; set; }
+    public string? GenitiveSurName { get; set; }
+
+    public string? AccusativeName { get; set; }
+    public string? AccusativeSurName { get; set; }
+
+    public string? DativeName { get; set; }
+    public string? DativeSurName { get; set; }
+
+    public string? InstrumentalName { get; set; }
+    public string? InstrumentalSurName { get; set; }
+
+    public string? PrepositionalName { get; set; }
+    public string? PrepositionalSurName { get; set; }
+}
+
 
 public class UpdateInfo
 {

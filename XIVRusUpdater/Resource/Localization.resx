@@ -468,4 +468,61 @@
   <data name="SupportUS" xml:space="preserve">
     <value>Support us</value>
   </data>
+  <data name="CharacterAddressCase" xml:space="preserve">
+    <value>Case</value>
+  </data>
+  <data name="CharacterAddressName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="CharacterAddressSurname" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="CharacterAddressNominative" xml:space="preserve">
+    <value>Nominative case</value>
+  </data>
+  <data name="CharacterAddressGenitive" xml:space="preserve">
+    <value>Genitive case</value>
+  </data>
+  <data name="CharacterAddressDative" xml:space="preserve">
+    <value>Dative case</value>
+  </data>
+  <data name="CharacterAddressAccusative" xml:space="preserve">
+    <value>Accusative case</value>
+  </data>
+  <data name="CharacterAddressInstrumental" xml:space="preserve">
+    <value>Instrumental case</value>
+  </data>
+  <data name="CharacterAddressPrepositional" xml:space="preserve">
+    <value>Prepositional case</value>
+  </data>
+  <data name="CharacterAddressNominativePhrase" xml:space="preserve">
+    <value>This is {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressGenitivePhrase" xml:space="preserve">
+    <value>Without {0} {1}, life is no joy.</value>
+  </data>
+  <data name="CharacterAddressDativePhrase" xml:space="preserve">
+    <value>I often write to {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressAccusativePhrase" xml:space="preserve">
+    <value>I'm always glad to see {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressInstrumentalPhrase" xml:space="preserve">
+    <value>I'm friends with {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressPrepositionalPhrase" xml:space="preserve">
+    <value>I know nothing about {0} {1}.</value>
+  </data>
+  <data name="CharacterAddressHeader" xml:space="preserve">
+    <value>Substituting an arbitrary name in dialogues</value>
+  </data>
+  <data name="PersonalisedAppeals" xml:space="preserve">
+    <value>Use personalised appeals</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="CharacterAddressDisclaimer" xml:space="preserve">
+    <value>Only the name by which the NPCs address you in dialogue will change; your character’s actual nickname will remain the same.</value>
+  </data>
 </root>

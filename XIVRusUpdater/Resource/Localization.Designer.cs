@@ -223,6 +223,159 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Accusative case.
+        /// </summary>
+        internal static string CharacterAddressAccusative {
+            get {
+                return ResourceManager.GetString("CharacterAddressAccusative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на I&apos;m always glad to see {0} {1}..
+        /// </summary>
+        internal static string CharacterAddressAccusativePhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressAccusativePhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Case.
+        /// </summary>
+        internal static string CharacterAddressCase {
+            get {
+                return ResourceManager.GetString("CharacterAddressCase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Dative case.
+        /// </summary>
+        internal static string CharacterAddressDative {
+            get {
+                return ResourceManager.GetString("CharacterAddressDative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на I often write to {0} {1}..
+        /// </summary>
+        internal static string CharacterAddressDativePhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressDativePhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Only the name by which the NPCs address you in dialogue will change; your character’s actual nickname will remain the same..
+        /// </summary>
+        internal static string CharacterAddressDisclaimer {
+            get {
+                return ResourceManager.GetString("CharacterAddressDisclaimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Genitive case.
+        /// </summary>
+        internal static string CharacterAddressGenitive {
+            get {
+                return ResourceManager.GetString("CharacterAddressGenitive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Without {0} {1}, life is no joy..
+        /// </summary>
+        internal static string CharacterAddressGenitivePhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressGenitivePhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Substituting an arbitrary name in dialogues.
+        /// </summary>
+        internal static string CharacterAddressHeader {
+            get {
+                return ResourceManager.GetString("CharacterAddressHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Instrumental case.
+        /// </summary>
+        internal static string CharacterAddressInstrumental {
+            get {
+                return ResourceManager.GetString("CharacterAddressInstrumental", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на I&apos;m friends with {0} {1}..
+        /// </summary>
+        internal static string CharacterAddressInstrumentalPhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressInstrumentalPhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на First name.
+        /// </summary>
+        internal static string CharacterAddressName {
+            get {
+                return ResourceManager.GetString("CharacterAddressName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Nominative case.
+        /// </summary>
+        internal static string CharacterAddressNominative {
+            get {
+                return ResourceManager.GetString("CharacterAddressNominative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на This is {0} {1}..
+        /// </summary>
+        internal static string CharacterAddressNominativePhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressNominativePhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Prepositional case.
+        /// </summary>
+        internal static string CharacterAddressPrepositional {
+            get {
+                return ResourceManager.GetString("CharacterAddressPrepositional", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на I know nothing about {0} {1}..
+        /// </summary>
+        internal static string CharacterAddressPrepositionalPhrase {
+            get {
+                return ResourceManager.GetString("CharacterAddressPrepositionalPhrase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Last name.
+        /// </summary>
+        internal static string CharacterAddressSurname {
+            get {
+                return ResourceManager.GetString("CharacterAddressSurname", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Check interval.
         /// </summary>
         internal static string CheckIntervalMinutes {
@@ -390,6 +543,15 @@ namespace XIVRusUpdater.Resource {
         internal static string EmotesDescription {
             get {
                 return ResourceManager.GetString("EmotesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enable.
+        /// </summary>
+        internal static string Enable {
+            get {
+                return ResourceManager.GetString("Enable", resourceCulture);
             }
         }
         
@@ -777,6 +939,15 @@ namespace XIVRusUpdater.Resource {
         internal static string PenumbraModVersion {
             get {
                 return ResourceManager.GetString("PenumbraModVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Use personalised appeals.
+        /// </summary>
+        internal static string PersonalisedAppeals {
+            get {
+                return ResourceManager.GetString("PersonalisedAppeals", resourceCulture);
             }
         }
         

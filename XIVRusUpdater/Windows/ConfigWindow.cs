@@ -206,6 +206,29 @@ public class ConfigWindow : Window, IDisposable
             }
         }
 
+        using (var header = ImRaii.Header(Localization.CharacterAddressHeader, ImGuiTreeNodeFlags.None))
+        {
+            if(header.Success)
+            {
+                var useCustomAddress = _config.EnableCustomAddress;
+
+                if(ImGui.Checkbox(Localization.Enable, ref useCustomAddress))
+                {
+                    _config.EnableCustomAddress = useCustomAddress;
+                    _config.Save();
+                }
+
+                using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+                {
+                    ImGui.TextWrapped(Localization.CharacterAddressDisclaimer);
+                }
+
+                ImGui.Separator();
+
+                DrawCharacterAddressEditor(_config.currentAddress);
+            }
+        }
+
         using (var header = ImRaii.Header(Localization.UpdateSection, ImGuiTreeNodeFlags.None))
         {
             if (header.Success)
@@ -328,4 +351,145 @@ public class ConfigWindow : Window, IDisposable
             }
         }
     }
+
+    private void DrawCharacterAddressEditor(CharacterAddress? address)
+    {
+        if (address is null)
+            return;
+
+        using var table = ImRaii.Table("##CharacterAddressTable", 3, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.BordersInnerH);
+
+        if (!table)
+            return;
+
+        ImGui.TableSetupColumn(Localization.CharacterAddressCase, ImGuiTableColumnFlags.WidthFixed, 240f);
+
+        ImGui.TableSetupColumn(Localization.CharacterAddressName, ImGuiTableColumnFlags.WidthStretch);
+
+        ImGui.TableSetupColumn(Localization.CharacterAddressSurname, ImGuiTableColumnFlags.WidthStretch);
+
+        ImGui.TableHeadersRow();
+
+        foreach (var item in AddressCases)
+        {
+            ImGui.TableNextRow();
+
+            var name = item.GetName(address) ?? string.Empty;
+            var surname = item.GetSurname(address) ?? string.Empty;
+
+            ImGui.TableSetColumnIndex(0);
+
+            ImGui.TextDisabled(item.Display);
+
+            var phraseName = !string.IsNullOrEmpty(name) ? name : item.FallbackName;
+            var phraseSurName = !string.IsNullOrEmpty(surname) ? surname : item.FallbackSurname;
+            var phrase = string.Format(item.PhraseDisplay, phraseName, phraseSurName);
+
+            ImGui.SetWindowFontScale(1.25f);
+            ImGui.TextWrapped(phrase);
+            ImGui.SetWindowFontScale(1.0f);
+
+            ImGui.TableSetColumnIndex(1);
+
+            ImGui.SetNextItemWidth(-1f);
+
+            if (ImGui.InputText($"##{item.Id}Name", ref name, 32))
+            {
+                item.SetName(address, string.IsNullOrEmpty(name) ? null : name);
+                _config.Save();
+            }
+
+            ImGui.TableSetColumnIndex(2);
+
+            ImGui.SetNextItemWidth(-1f);
+
+            if (ImGui.InputText($"##{item.Id}Surname", ref surname, 32))
+            {
+                item.SetSurname(address, string.IsNullOrEmpty(surname) ? null : surname);
+                _config.Save();
+            }
+        }
+    }
+
+    private static readonly AddressCase[] AddressCases =
+    {
+        new(
+            "Nominative",
+            Localization.CharacterAddressNominative,
+            Localization.CharacterAddressNominativePhrase,
+            "Клауд",
+            "Страйф",
+            x => x.NominativeName,
+            (x, v) => x.NominativeName = v,
+            x => x.NominativeSurName,
+            (x, v) => x.NominativeSurName = v
+        ),
+        new(
+            "Genitive",
+            Localization.CharacterAddressGenitive,
+            Localization.CharacterAddressGenitivePhrase,
+            "Клауда",
+            "Страйфа",
+            x => x.GenitiveName,
+            (x, v) => x.GenitiveName = v,
+            x => x.GenitiveSurName,
+            (x, v) => x.GenitiveSurName = v
+        ),
+        new(
+            "Dative",
+            Localization.CharacterAddressDative,
+            Localization.CharacterAddressDativePhrase,
+            "Клауду",
+            "Страйфу",
+            x => x.DativeName,
+            (x, v) => x.DativeName = v,
+            x => x.DativeSurName,
+            (x, v) => x.DativeSurName = v
+        ),
+        new(
+            "Accusative",
+            Localization.CharacterAddressAccusative,
+            Localization.CharacterAddressAccusativePhrase,
+            "Клауда",
+            "Страйфа",
+            x => x.AccusativeName,
+            (x, v) => x.AccusativeName = v,
+            x => x.AccusativeSurName,
+            (x, v) => x.AccusativeSurName = v
+        ),
+        new(
+            "Instrumental",
+            Localization.CharacterAddressInstrumental,
+            Localization.CharacterAddressInstrumentalPhrase,
+            "Клаудом",
+            "Страйфом",
+            x => x.InstrumentalName,
+            (x, v) => x.InstrumentalName = v,
+            x => x.InstrumentalSurName,
+            (x, v) => x.InstrumentalSurName = v
+        ),
+        new(
+            "Prepositional",
+            Localization.CharacterAddressPrepositional,
+            Localization.CharacterAddressPrepositionalPhrase,
+            "Клауде",
+            "Страйфе",
+            x => x.PrepositionalName,
+            (x, v) => x.PrepositionalName = v,
+            x => x.PrepositionalSurName,
+            (x, v) => x.PrepositionalSurName = v
+        )
+    };
+
+    private readonly record struct AddressCase(
+        string Id,
+        string Display,
+        string PhraseDisplay,
+        string FallbackName,
+        string FallbackSurname,
+        Func<CharacterAddress, string?> GetName,
+        Action<CharacterAddress, string?> SetName,
+        Func<CharacterAddress, string?> GetSurname,
+        Action<CharacterAddress, string?> SetSurname
+    );
 }
