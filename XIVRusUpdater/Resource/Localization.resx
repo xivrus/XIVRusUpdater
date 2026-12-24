@@ -516,4 +516,7 @@
   <data name="PersonalisedAppeals" xml:space="preserve">
     <value>Use personalised appeals</value>
   </data>
+  <data name="CharacterAddressEnable" xml:space="preserve">
+    <value>Use case-inflected forms when addressing the character</value>
+  </data>
 </root>

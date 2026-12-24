@@ -212,7 +212,7 @@ public class ConfigWindow : Window, IDisposable
             {
                 var useCustomAddress = _config.EnableCustomAddress;
 
-                if(ImGui.Checkbox("", ref useCustomAddress))
+                if(ImGui.Checkbox(Localization.CharacterAddressEnable, ref useCustomAddress))
                 {
                     _config.EnableCustomAddress = useCustomAddress;
                     _config.Save();

@@ -268,6 +268,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Use case-inflected forms when addressing the character.
+        /// </summary>
+        internal static string CharacterAddressEnable {
+            get {
+                return ResourceManager.GetString("CharacterAddressEnable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Genitive case.
         /// </summary>
         internal static string CharacterAddressGenitive {

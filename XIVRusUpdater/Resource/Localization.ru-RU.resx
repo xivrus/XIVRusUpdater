@@ -516,4 +516,7 @@
   <data name="PersonalisedAppeals" xml:space="preserve">
     <value>Использовать персональные обращения</value>
   </data>
+  <data name="CharacterAddressEnable" xml:space="preserve">
+    <value>Использовать обращения к персонажу по падежам</value>
+  </data>
 </root>
