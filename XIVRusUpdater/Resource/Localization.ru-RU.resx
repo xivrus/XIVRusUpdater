@@ -286,7 +286,7 @@
     <value>Подтвердить</value>
   </data>
   <data name="EnemyNpcNames" xml:space="preserve">
-    <value>Враждебные NPC</value>
+    <value>Враждебные НИП</value>
   </data>
   <data name="EnemyNpcNamesDescription" xml:space="preserve">
     <value>Отключите этот компонент, если возникают трудности с поиском врагов для заданий, охоты и прочего.</value>
@@ -304,10 +304,10 @@
     <value>Отключите этот компонент, если хотите видеть названия в Поиске миссий в оригинале. Обратите внимание, что с переводом оригинальное название миссии можно увидеть в её описании.</value>
   </data>
   <data name="FriendlyNpcNames" xml:space="preserve">
-    <value>Имена дружественных NPC</value>
+    <value>Имена дружественных НИП</value>
   </data>
   <data name="FriendlyNpcNamesDescription" xml:space="preserve">
-    <value>Отключите, если возникают трудности с поиском торговцев, NPC для ремесла, обмена и других функциональных NPC.</value>
+    <value>Отключите, если возникают трудности с поиском торговцев, НИП для ремесла, обмена и других функциональных НИП.</value>
   </data>
   <data name="ActionsTraitsStatuses" xml:space="preserve">
     <value>Описания действий, навыков и статус-эффектов</value>
@@ -340,10 +340,10 @@
     <value>Отключите этот компонент, если хотите видеть названия эмоций в оригинале. Обратите внимание, что команды эмоций в любом случае не переводятся. Возможно, вам будет достаточно команд вместо названий.</value>
   </data>
   <data name="Attributes" xml:space="preserve">
-    <value>Характеристики</value>
+    <value>Атрибуты персонажа</value>
   </data>
   <data name="AttributesDescription" xml:space="preserve">
-    <value>Названия характеристик и параметров персонажа.</value>
+    <value>Названия атрибутов и параметров персонажа.</value>
   </data>
   <data name="Colors" xml:space="preserve">
     <value>Цвета (Краски)</value>
