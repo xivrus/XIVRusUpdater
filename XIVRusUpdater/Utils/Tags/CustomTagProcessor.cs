@@ -1,4 +1,5 @@
 using Lumina.Text;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -22,33 +23,30 @@ public sealed class CustomTagProcessor
             int start = text.IndexOf("{{"u8);
             if(start == -1)
             {
-                builder.Append(text);
+                builder.Append(new ReadOnlySeStringSpan(text));
                 break;
             }
-            if(start > 0)
-            {
-                builder.Append(text[..start]);
-            }
+            builder.Append(new ReadOnlySeStringSpan(text[..start]));
             text = text[(start + 2)..];
 
             int end = text.IndexOf("}}"u8);
             if(end == -1)
             {
-                builder.Append("{{"u8);
-                builder.Append(text);
+                builder.Append(new ReadOnlySeStringSpan(text));
                 break;
             }
 
-            var tagContent = text[..end].Trim(" "u8);
-            Resolve(ref builder, tagContent, in context);
+            if (!Resolve(ref builder, text[2..end].Trim(" "u8), in context))
+                builder.Append(new ReadOnlySeStringSpan(text[..(end + 2)]));
+
             text = text[(end + 2)..];
         }
     }
 
-    public void Resolve(ref SeStringBuilder builder, ReadOnlySpan<byte> tagContent, in TagContext context)
+    public bool Resolve(ref SeStringBuilder builder, ReadOnlySpan<byte> tagContent, in TagContext context)
     {
         if (tagContent.IsEmpty)
-            return;
+            return false;
 
         int openParam = tagContent.IndexOf("("u8);
         int closeParam = tagContent.IndexOf(")"u8);
@@ -69,10 +67,10 @@ public sealed class CustomTagProcessor
             if(handler.Tag.SequenceEqual(name))
             {
                 handler.Resolve(ref builder, args, in context);
-                return;
+                return true;
             }
         }
 
-        context.AppendOriginalPayload(ref builder);
+        return false;
     }
 }

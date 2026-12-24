@@ -25,9 +25,4 @@ public readonly ref struct TagContext
         Payload = originalPayload;
         config = conf;
     }
-
-    public void AppendOriginalPayload(ref SeStringBuilder builder)
-    {
-        builder.Append(Payload);
-    }
 }

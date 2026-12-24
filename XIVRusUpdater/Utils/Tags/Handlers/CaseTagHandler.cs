@@ -1,4 +1,5 @@
 using Lumina.Text;
+using Lumina.Text.Payloads;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,7 +12,7 @@ public sealed class CaseTagHandler : ICustomTagHandler
 
     public void AppendFallback(ref SeStringBuilder builder, ReadOnlySpan<byte> arg, in TagContext context)
     {
-        builder.AppendGlobalStringExpression(1);
+        builder.BeginMacro(MacroCode.String).AppendGlobalStringExpression(1).EndMacro();
     }
 
     public void Resolve(ref SeStringBuilder builder, ReadOnlySpan<byte> arg, in TagContext context)

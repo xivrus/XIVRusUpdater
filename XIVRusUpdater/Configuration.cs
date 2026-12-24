@@ -38,7 +38,7 @@ public class Configuration : IPluginConfiguration
     #endregion
 
     #region Appeals
-    public bool EnableCustomAddress { get; set } = true;
+    public bool EnableCustomAddress { get; set; } = true;
 
     [JsonProperty("Forms of address to the character")]
     public Dictionary<ulong, CharacterAddress> characterAddresses { get; set; } = new();
