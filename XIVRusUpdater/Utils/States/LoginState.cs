@@ -1,3 +1,4 @@
+using Dalamud.Game.Player;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,6 +9,8 @@ public class LoginState : IDisposable
 {
     public bool IsLoggedIn { get; private set; }
     public ulong? PlayerId { get; private set; }
+    public string? PlayerName { get; private set; }
+    public string? PlayerSurname { get; private set; }
 
     public event Action? Login;
     public event Action? Logout;
@@ -34,6 +37,9 @@ public class LoginState : IDisposable
         if(playerState.IsLoaded)
         {
             PlayerId = playerState.ContentId;
+            var characterNames = playerState.CharacterName.Split(' ');
+            PlayerName = characterNames[0];
+            PlayerSurname = characterNames[1];
             IsLoggedIn = true;
             Login?.Invoke();
             return;
@@ -47,6 +53,8 @@ public class LoginState : IDisposable
         if (!IsLoggedIn) return;
 
         PlayerId = null;
+        PlayerName = null;
+        PlayerSurname = null;
         IsLoggedIn = false;
         Logout?.Invoke();
     }

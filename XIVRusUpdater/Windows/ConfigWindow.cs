@@ -379,15 +379,15 @@ public class ConfigWindow : Window, IDisposable
 
             ImGui.TableSetColumnIndex(0);
 
-            ImGui.SetWindowFontScale(1.5f);
             ImGui.TextDisabled(item.Display);
-            ImGui.SetWindowFontScale(1.0f);
 
-            var phraseName = !string.IsNullOrEmpty(name) ? name : "Name";
-            var phraseSurName = !string.IsNullOrEmpty(surname) ? surname : "Surname";
+            var phraseName = !string.IsNullOrEmpty(name) ? name : item.FallbackName;
+            var phraseSurName = !string.IsNullOrEmpty(surname) ? surname : item.FallbackSurname;
             var phrase = string.Format(item.PhraseDisplay, phraseName, phraseSurName);
 
+            ImGui.SetWindowFontScale(1.25f);
             ImGui.TextWrapped(phrase);
+            ImGui.SetWindowFontScale(1.0f);
 
             ImGui.TableSetColumnIndex(1);
 
@@ -417,6 +417,8 @@ public class ConfigWindow : Window, IDisposable
             "Nominative",
             Localization.CharacterAddressNominative,
             Localization.CharacterAddressNominativePhrase,
+            "Клауд",
+            "Страйф",
             x => x.NominativeName,
             (x, v) => x.NominativeName = v,
             x => x.NominativeSurName,
@@ -426,6 +428,8 @@ public class ConfigWindow : Window, IDisposable
             "Genitive",
             Localization.CharacterAddressGenitive,
             Localization.CharacterAddressGenitivePhrase,
+            "Клауда",
+            "Страйфа",
             x => x.GenitiveName,
             (x, v) => x.GenitiveName = v,
             x => x.GenitiveSurName,
@@ -435,6 +439,8 @@ public class ConfigWindow : Window, IDisposable
             "Dative",
             Localization.CharacterAddressDative,
             Localization.CharacterAddressDativePhrase,
+            "Клауду",
+            "Страйфу",
             x => x.DativeName,
             (x, v) => x.DativeName = v,
             x => x.DativeSurName,
@@ -444,6 +450,8 @@ public class ConfigWindow : Window, IDisposable
             "Accusative",
             Localization.CharacterAddressAccusative,
             Localization.CharacterAddressAccusativePhrase,
+            "Клауда",
+            "Страйфа",
             x => x.AccusativeName,
             (x, v) => x.AccusativeName = v,
             x => x.AccusativeSurName,
@@ -453,6 +461,8 @@ public class ConfigWindow : Window, IDisposable
             "Instrumental",
             Localization.CharacterAddressInstrumental,
             Localization.CharacterAddressInstrumentalPhrase,
+            "Клаудом",
+            "Страйфом",
             x => x.InstrumentalName,
             (x, v) => x.InstrumentalName = v,
             x => x.InstrumentalSurName,
@@ -462,6 +472,8 @@ public class ConfigWindow : Window, IDisposable
             "Prepositional",
             Localization.CharacterAddressPrepositional,
             Localization.CharacterAddressPrepositionalPhrase,
+            "Клауде",
+            "Страйфе",
             x => x.PrepositionalName,
             (x, v) => x.PrepositionalName = v,
             x => x.PrepositionalSurName,
@@ -473,6 +485,8 @@ public class ConfigWindow : Window, IDisposable
         string Id,
         string Display,
         string PhraseDisplay,
+        string FallbackName,
+        string FallbackSurname,
         Func<CharacterAddress, string?> GetName,
         Action<CharacterAddress, string?> SetName,
         Func<CharacterAddress, string?> GetSurname,

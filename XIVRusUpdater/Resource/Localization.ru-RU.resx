@@ -475,28 +475,28 @@
     <value>Фамилия</value>
   </data>
   <data name="CharacterAddressNominative" xml:space="preserve">
-    <value>Именительный падеж</value>
+    <value>Именительный</value>
   </data>
   <data name="CharacterAddressGenitive" xml:space="preserve">
-    <value>Родительный падеж</value>
+    <value>Родительный</value>
   </data>
   <data name="CharacterAddressDative" xml:space="preserve">
-    <value>Дательный падеж</value>
+    <value>Дательный</value>
   </data>
   <data name="CharacterAddressAccusative" xml:space="preserve">
-    <value>Винительный падеж</value>
+    <value>Винительный</value>
   </data>
   <data name="CharacterAddressInstrumental" xml:space="preserve">
-    <value>Творительный падеж</value>
+    <value>Творительный</value>
   </data>
   <data name="CharacterAddressPrepositional" xml:space="preserve">
-    <value>Предложный падеж</value>
+    <value>Предложный</value>
   </data>
   <data name="CharacterAddressNominativePhrase" xml:space="preserve">
     <value>Это {0} {1}.</value>
   </data>
   <data name="CharacterAddressGenitivePhrase" xml:space="preserve">
-    <value>Без {0} {1} мне не в радость.</value>
+    <value>Без {0} {1} мне грустно.</value>
   </data>
   <data name="CharacterAddressDativePhrase" xml:space="preserve">
     <value>Я часто пишу {0} {1}.</value>
