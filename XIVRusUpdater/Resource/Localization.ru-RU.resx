@@ -369,6 +369,9 @@
   <data name="DebugOpen" xml:space="preserve">
     <value>Открыть отладочное меню</value>
   </data>
+  <data name="LazyLootPlugin" xml:space="preserve">
+    <value>LazyLoot</value>
+  </data>
   <data name="ThirdPartyDescription" xml:space="preserve">
     <value>Если указанный плагин работает некорректно из-за использования перевода, включите этот компонент.</value>
   </data>

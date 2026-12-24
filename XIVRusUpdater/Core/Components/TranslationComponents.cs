@@ -187,6 +187,15 @@ public sealed class ParamComponent
     public static readonly string[] Sheets = ["BaseParam"];
 }
 
+[TranslationComponent("LazyLoot", nameof(Localization.LazyLootPlugin), nameof(Localization.ThirdPartyDescription), TranslationComponentType.Compatibility)]
+public sealed class LazyLootComponent
+{
+    public static readonly Dictionary<string, uint[]> Sheets = new()
+    {
+        ["LogMessage"] = [4234u, 5194u]
+    };
+}
+
 // CustomDefaultQuantity, FixTarget, QuickSellItems, ColoredDutyRoulette
 [TranslationComponent("SimpleTweak", nameof(Localization.SimpleTweaksPlugin), nameof(Localization.ThirdPartyDescription), TranslationComponentType.Compatibility)]
 public sealed class SimpleTweaksComponent
