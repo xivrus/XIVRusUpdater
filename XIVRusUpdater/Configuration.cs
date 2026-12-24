@@ -168,14 +168,15 @@ public class Configuration : IPluginConfiguration
 
     private static string? JoinAddress(string? name, string? surname)
     {
+        var state = Plugin.Login;
         name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
         surname = string.IsNullOrWhiteSpace(surname) ? null : surname.Trim();
 
         return (name, surname) switch
         {
             (null, null) => null,
-            (not null, null) => name,
-            (null, not null) => surname,
+            (not null, null) => $"{name} {state.PlayerSurname}",
+            (null, not null) => $"{state.PlayerName} {surname}",
             _ => $"{name} {surname}"
         };
     }
