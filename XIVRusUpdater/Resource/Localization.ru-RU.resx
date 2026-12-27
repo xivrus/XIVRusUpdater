@@ -525,4 +525,7 @@
   <data name="CharacterAddressDisclaimer" xml:space="preserve">
     <value>Изменится только имя, которым вас будут называть НИП в тексте диалогов, не влияет на настоящий ник персонажа.</value>
   </data>
+  <data name="FillNominative" xml:space="preserve">
+    <value>Заполнить все поля на основе именительного падажа</value>
+  </data>
 </root>

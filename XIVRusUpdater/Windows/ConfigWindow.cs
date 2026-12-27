@@ -4,6 +4,7 @@ using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using InteropGenerator.Runtime;
 using System;
 using System.ComponentModel;
 using System.Linq;
@@ -356,6 +357,21 @@ public class ConfigWindow : Window, IDisposable
     {
         if (address is null)
             return;
+
+        if(ImGui.Button(Localization.FillNominative))
+        {
+            if(!string.IsNullOrEmpty(address.NominativeName))
+            {
+                address.AccusativeName = address.DativeName = address.GenitiveName = address.InstrumentalName = address.PrepositionalName = address.NominativeName;
+                _config.Save();
+            }
+
+            if (!string.IsNullOrEmpty(address.NominativeSurName))
+            {
+                address.AccusativeSurName = address.DativeSurName = address.GenitiveSurName = address.InstrumentalSurName = address.PrepositionalSurName = address.NominativeSurName;
+                _config.Save();
+            }
+        }
 
         using var table = ImRaii.Table("##CharacterAddressTable", 3, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.BordersInnerH);
 

@@ -673,6 +673,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Fill in every field using the nominative case.
+        /// </summary>
+        internal static string FillNominative {
+            get {
+                return ResourceManager.GetString("FillNominative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на %u minutes.
         /// </summary>
         internal static string FormatInterval {
