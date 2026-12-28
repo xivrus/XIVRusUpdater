@@ -120,6 +120,7 @@ public class ConfigWindow : Window, IDisposable
                 {
                     _config.DisabledComponents.Clear();
                     parser.UpdateFilter();
+                    _config.Save();
                 }
 
                 ImGui.SameLine();
@@ -131,6 +132,7 @@ public class ConfigWindow : Window, IDisposable
                         _config.DisabledComponents.Add(component.Id);
 
                     parser.UpdateFilter();
+                    _config.Save();
                 }
 
                 ImGui.Separator();
@@ -148,14 +150,13 @@ public class ConfigWindow : Window, IDisposable
                             _config.DisabledComponents.Add(component.Id);
 
                         parser.UpdateFilter();
+                        _config.Save();
                     }
 
                     ImGui.SameLine();
 
                     ImGuiComponents.HelpMarker(component.Description);
                 }
-
-                _config.Save();
             }
         }
 
@@ -175,6 +176,7 @@ public class ConfigWindow : Window, IDisposable
                         _config.PluginCompatability.Add(component.Id);
 
                     parser.UpdateFilter();
+                    _config.Save();
                 }
 
                 ImGui.SameLine();
@@ -183,6 +185,7 @@ public class ConfigWindow : Window, IDisposable
                 {
                     _config.PluginCompatability.Clear();
                     parser.UpdateFilter();
+                    _config.Save();
                 }
 
                 ImGui.Separator();
@@ -199,14 +202,13 @@ public class ConfigWindow : Window, IDisposable
                             _config.PluginCompatability.Remove(component.Id);
 
                         parser.UpdateFilter();
+                        _config.Save();
                     }
 
                     ImGui.SameLine();
 
                     ImGuiComponents.HelpMarker(component.Description);
                 }
-
-                _config.Save();
             }
         }
 
