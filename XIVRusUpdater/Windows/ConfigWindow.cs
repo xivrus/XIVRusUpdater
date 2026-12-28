@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
@@ -358,22 +359,7 @@ public class ConfigWindow : Window, IDisposable
         if (address is null)
             return;
 
-        if(ImGui.Button(Localization.FillNominative))
-        {
-            if(!string.IsNullOrEmpty(address.NominativeName))
-            {
-                address.AccusativeName = address.DativeName = address.GenitiveName = address.InstrumentalName = address.PrepositionalName = address.NominativeName;
-                _config.Save();
-            }
-
-            if (!string.IsNullOrEmpty(address.NominativeSurName))
-            {
-                address.AccusativeSurName = address.DativeSurName = address.GenitiveSurName = address.InstrumentalSurName = address.PrepositionalSurName = address.NominativeSurName;
-                _config.Save();
-            }
-        }
-
-        using var table = ImRaii.Table("##CharacterAddressTable", 3, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.BordersInnerH);
+        using var table = ImRaii.Table("##CharacterAddressTable", 4, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.BordersInnerH);
 
         if (!table)
             return;
@@ -383,6 +369,7 @@ public class ConfigWindow : Window, IDisposable
         ImGui.TableSetupColumn(Localization.CharacterAddressName, ImGuiTableColumnFlags.WidthStretch);
 
         ImGui.TableSetupColumn(Localization.CharacterAddressSurname, ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn(string.Empty, ImGuiTableColumnFlags.WidthFixed, 32f);
 
         ImGui.TableHeadersRow();
 
@@ -423,6 +410,36 @@ public class ConfigWindow : Window, IDisposable
             {
                 item.SetSurname(address, string.IsNullOrEmpty(surname) ? null : surname);
                 _config.Save();
+            }
+
+            ImGui.TableSetColumnIndex(3);
+
+            var canCopy = !string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(surname);
+
+            using (ImRaii.Disabled(!canCopy))
+            {
+                if (ImGuiComponents.IconButton(FontAwesomeIcon.Copy))
+                {
+                    foreach (var target in AddressCases)
+                    {
+                        if (target.Id == item.Id)
+                            continue;
+
+                        target.SetName(address, name);
+                        target.SetSurname(address, surname);
+                    }
+
+                    _config.Save();
+                }
+
+                if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                {
+                    using var tooltip = ImRaii.Tooltip();
+
+                    ImGui.Text(Localization.FillOtherCases);
+                    ImGui.Separator();
+                    ImGui.TextDisabled(Localization.FillOtherCasesDescription);
+                }
             }
         }
     }

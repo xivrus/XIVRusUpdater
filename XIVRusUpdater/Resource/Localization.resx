@@ -525,7 +525,10 @@
   <data name="CharacterAddressDisclaimer" xml:space="preserve">
     <value>Only the name by which the NPCs address you in dialogue will change; your character’s actual nickname will remain the same.</value>
   </data>
-  <data name="FillNominative" xml:space="preserve">
-    <value>Fill in every field using the nominative case</value>
+  <data name="FillOtherCases" xml:space="preserve">
+    <value>Fill Other Cases</value>
+  </data>
+  <data name="FillOtherCasesDescription" xml:space="preserve">
+    <value>Copy the first and last name from this row to all other cases.</value>
   </data>
 </root>

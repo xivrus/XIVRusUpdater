@@ -673,11 +673,20 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Fill in every field using the nominative case.
+        ///   Ищет локализованную строку, похожую на Fill Other Cases.
         /// </summary>
-        internal static string FillNominative {
+        internal static string FillOtherCases {
             get {
-                return ResourceManager.GetString("FillNominative", resourceCulture);
+                return ResourceManager.GetString("FillOtherCases", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Copy the first and last name from this row to all other cases..
+        /// </summary>
+        internal static string FillOtherCasesDescription {
+            get {
+                return ResourceManager.GetString("FillOtherCasesDescription", resourceCulture);
             }
         }
         
