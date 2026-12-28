@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="ECommons" Version="3.2.1.30" />
+    <PackageReference Include="MIA.Padezh" Version="0.5.0" />
     <PackageReference Include="Penumbra.Api" Version="5.19.2" />
   </ItemGroup>
 

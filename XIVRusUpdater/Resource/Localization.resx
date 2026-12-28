@@ -531,4 +531,10 @@
   <data name="FillOtherCasesDescription" xml:space="preserve">
     <value>Copy the first and last name from this row to all other cases.</value>
   </data>
+  <data name="AutoDeclineCases" xml:space="preserve">
+    <value>Automatically decline</value>
+  </data>
+  <data name="AutoDeclineCasesDescription" xml:space="preserve">
+    <value>Fill other cases using name declension rules.</value>
+  </data>
 </root>

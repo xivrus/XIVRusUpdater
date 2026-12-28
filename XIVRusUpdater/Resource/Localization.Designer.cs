@@ -178,6 +178,24 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Automatically decline.
+        /// </summary>
+        internal static string AutoDeclineCases {
+            get {
+                return ResourceManager.GetString("AutoDeclineCases", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Fill other cases using name declension rules..
+        /// </summary>
+        internal static string AutoDeclineCasesDescription {
+            get {
+                return ResourceManager.GetString("AutoDeclineCasesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Auto download updates.
         /// </summary>
         internal static string AutoDownloadUpdates {

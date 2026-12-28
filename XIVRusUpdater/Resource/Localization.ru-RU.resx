@@ -531,4 +531,10 @@
   <data name="FillOtherCasesDescription" xml:space="preserve">
     <value>Скопировать имя и фамилию из этой строки во все остальные.</value>
   </data>
+  <data name="AutoDeclineCases" xml:space="preserve">
+    <value>Автоматически просклонять</value>
+  </data>
+  <data name="AutoDeclineCasesDescription" xml:space="preserve">
+    <value>Заполнить остальные падежи с помощью правил склонения ФИО.</value>
+  </data>
 </root>

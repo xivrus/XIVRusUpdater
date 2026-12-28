@@ -12,6 +12,8 @@ using System.Linq;
 using System.Numerics;
 using XIVRusUpdater.Core.Components;
 using XIVRusUpdater.Resource;
+using MIA.Padezh;
+using PadezhCase = MIA.Padezh.Case;
 
 namespace XIVRusUpdater.Windows;
 
@@ -441,7 +443,46 @@ public class ConfigWindow : Window, IDisposable
                     ImGui.TextDisabled(Localization.FillOtherCasesDescription);
                 }
             }
+
+            if (item.Case == PadezhCase.Nominative)
+            {
+                var canAutoDecline = !string.IsNullOrWhiteSpace(address.NominativeName) && !string.IsNullOrWhiteSpace(address.NominativeSurName);
+
+                using var disabled = ImRaii.Disabled(!canAutoDecline);
+
+                if (ImGuiComponents.IconButton(FontAwesomeIcon.WandMagicSparkles))
+                    AutoDeclineCharacterAddress(address);
+
+                if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                {
+                    using var tooltip = ImRaii.Tooltip();
+
+                    ImGui.Text(Localization.AutoDeclineCases);
+                    ImGui.Separator();
+                    ImGui.TextDisabled(Localization.AutoDeclineCasesDescription);
+                }
+            }
         }
+    }
+
+    private void AutoDeclineCharacterAddress(CharacterAddress address)
+    {
+        var name = address.NominativeName;
+        var surname = address.NominativeSurName;
+
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(surname))
+            return;
+
+        foreach (var item in AddressCases)
+        {
+            if (item.Case == PadezhCase.Nominative)
+                continue;
+
+            item.SetName(address, Padezh.Decline(NamePart.FirstName, name, item.Case));
+            item.SetSurname(address, Padezh.Decline(NamePart.LastName, surname, item.Case));
+        }
+
+        _config.Save();
     }
 
     private static readonly AddressCase[] AddressCases =
@@ -452,6 +493,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressNominativePhrase,
             "Клауд",
             "Страйф",
+            PadezhCase.Nominative,
             x => x.NominativeName,
             (x, v) => x.NominativeName = v,
             x => x.NominativeSurName,
@@ -463,6 +505,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressGenitivePhrase,
             "Клауда",
             "Страйфа",
+            PadezhCase.Genitive,
             x => x.GenitiveName,
             (x, v) => x.GenitiveName = v,
             x => x.GenitiveSurName,
@@ -474,6 +517,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressDativePhrase,
             "Клауду",
             "Страйфу",
+            PadezhCase.Dative,
             x => x.DativeName,
             (x, v) => x.DativeName = v,
             x => x.DativeSurName,
@@ -485,6 +529,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressAccusativePhrase,
             "Клауда",
             "Страйфа",
+            PadezhCase.Accusative,
             x => x.AccusativeName,
             (x, v) => x.AccusativeName = v,
             x => x.AccusativeSurName,
@@ -496,6 +541,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressInstrumentalPhrase,
             "Клаудом",
             "Страйфом",
+            PadezhCase.Instrumental,
             x => x.InstrumentalName,
             (x, v) => x.InstrumentalName = v,
             x => x.InstrumentalSurName,
@@ -507,6 +553,7 @@ public class ConfigWindow : Window, IDisposable
             Localization.CharacterAddressPrepositionalPhrase,
             "Клауде",
             "Страйфе",
+            PadezhCase.Prepositional,
             x => x.PrepositionalName,
             (x, v) => x.PrepositionalName = v,
             x => x.PrepositionalSurName,
@@ -520,6 +567,7 @@ public class ConfigWindow : Window, IDisposable
         string PhraseDisplay,
         string FallbackName,
         string FallbackSurname,
+        PadezhCase Case,
         Func<CharacterAddress, string?> GetName,
         Action<CharacterAddress, string?> SetName,
         Func<CharacterAddress, string?> GetSurname,
