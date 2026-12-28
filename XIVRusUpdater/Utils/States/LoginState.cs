@@ -12,9 +12,6 @@ public class LoginState : IDisposable
     public string? PlayerName { get; private set; }
     public string? PlayerSurname { get; private set; }
 
-    public event Action? Login;
-    public event Action? Logout;
-
     public LoginState()
     {
         Plugin.clientState.Login += OnLogin;
@@ -41,7 +38,6 @@ public class LoginState : IDisposable
             PlayerName = characterNames[0];
             PlayerSurname = characterNames[1];
             IsLoggedIn = true;
-            Login?.Invoke();
             return;
         }
 
@@ -56,6 +52,5 @@ public class LoginState : IDisposable
         PlayerName = null;
         PlayerSurname = null;
         IsLoggedIn = false;
-        Logout?.Invoke();
     }
 }

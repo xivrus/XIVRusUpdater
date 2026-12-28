@@ -80,7 +80,7 @@ public sealed class Plugin : IDalamudPlugin
             questHook.EnableAll();
         State = new UpdaterState();
         Login = new LoginState();
-        FormatHooks = new FormatHooks(interopProvider, Login, Configuration);
+        FormatHooks = new FormatHooks(interopProvider, Configuration);
 
         networkService = new NetworkService();
         PenumbraApi = new PenumbraService(PluginInterface);

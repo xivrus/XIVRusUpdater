@@ -22,7 +22,6 @@ namespace XIVRusUpdater.Hooks;
 using FormatDelegate = TextModule.Delegates.FormatString;
 public unsafe class FormatHooks : IDisposable
 {
-    private readonly LoginState _loginState;
     private readonly CustomTagProcessor tagProcessor = new(new CaseTagHandler());
     private readonly Configuration config;
 
@@ -30,18 +29,13 @@ public unsafe class FormatHooks : IDisposable
     [Signature("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 83 B9 ?? ?? ?? ?? 00 49 8B F9 49 8B F0", DetourName = nameof(FormatDetour))]
     private Hook<FormatDelegate>? formatHook = null!;
 
-    public FormatHooks(IGameInteropProvider provider, LoginState state, Configuration configuration)
+    public FormatHooks(IGameInteropProvider provider, Configuration configuration)
     {
-        _loginState = state;
         config = configuration;
 
         provider.InitializeFromAttributes(this);
 
-        state.Login += EnableAll;
-        state.Logout += DisableAll;
-
-        if (state.IsLoggedIn)
-            EnableAll();
+        EnableAll();
     }
 
     public void EnableAll() => formatHook?.Enable();
@@ -51,10 +45,6 @@ public unsafe class FormatHooks : IDisposable
     public void Dispose()
     {
         DisableAll();
-        _loginState.Login -= EnableAll;
-        _loginState.Logout -= DisableAll;
-
-        _loginState.Dispose();
         formatHook?.Dispose();
     }
 
