@@ -394,6 +394,15 @@ namespace XIVRusUpdater.Resource {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Checking status.
+        /// </summary>
+        internal static string CheckingStatus {
+            get {
+                return ResourceManager.GetString("CheckingStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Check interval.
         /// </summary>
         internal static string CheckIntervalMinutes {

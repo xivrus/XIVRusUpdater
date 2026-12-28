@@ -9,6 +9,7 @@ using Dalamud.Utility;
 using ECommons.DalamudServices;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using XIVRusUpdater.Resource;
@@ -24,13 +25,15 @@ public class MainWindow : Window, IDisposable
     private readonly ConfigWindow _configWindow;
     
     public bool showSettings { get; set; }
+    private bool _contentDrawn;
 
     public enum OverallStatus
     {
         Ok,
         UpdateAvailable,
         Disabled,
-        Error
+        Error,
+        Checking
     }
 
     public MainWindow(ConfigWindow configWindow)
@@ -46,20 +49,6 @@ public class MainWindow : Window, IDisposable
 
         TitleBarButtons.Add(new TitleBarButton
         {
-            Icon = FontAwesomeIcon.Cog,
-            Priority = 1,
-            Click = _ =>
-            {
-                showSettings = !showSettings;
-            },
-            ShowTooltip = () =>
-            {
-                ImGui.SetTooltip(Localization.OpenConfiguration);
-            }
-        });
-
-        TitleBarButtons.Add(new TitleBarButton
-        {
             Icon = FontAwesomeIcon.Heart,
             Priority = 0,
             Click = _ =>
@@ -71,15 +60,55 @@ public class MainWindow : Window, IDisposable
                 ImGui.SetTooltip(Localization.SupportUS);
             }
         });
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Icon = FontAwesomeIcon.Sync,
+            Priority = 1,
+            Click = _ =>
+            {
+                if (!Plugin.State.IsChecking && _refreshTask?.IsCompleted != false)
+                    _refreshTask = Plugin.Instance.ForceUpdateCheck();
+            },
+            ShowTooltip = () =>
+            {
+                ImGui.SetTooltip(Localization.Refresh);
+            }
+        });
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Icon = FontAwesomeIcon.Cog,
+            Priority = 2,
+            Click = _ =>
+            {
+                showSettings = !showSettings;
+            },
+            ShowTooltip = () =>
+            {
+                ImGui.SetTooltip(Localization.OpenConfiguration);
+            }
+        });
     }
 
     public void Dispose() { }
 
+    public override void PreDraw() => _contentDrawn = false;
+
     public override void Draw()
     {
+        _contentDrawn = true;
         var state = Plugin.State;
 
         DrawStatusBanner();
+
+        if (state.UpdateAvailable)
+        {
+            using var disabled = ImRaii.Disabled(state.IsChecking || !(_downloadTask?.IsCompleted ?? true));
+
+            if (ImGui.Button(Localization.UpdateComponents, new Vector2(-1, 35 * ImGuiHelpers.GlobalScale)))
+                _downloadTask = Plugin.networkService.DownloadAvailableUpdatesAsync(Plugin.Instance.LifetimeToken);
+        }
 
         ImGui.Spacing();
 
@@ -137,16 +166,6 @@ public class MainWindow : Window, IDisposable
                     _refreshTask = null;
                 }
 
-                bool updateAvailable = Plugin.State.UpdateAvailable;
-
-                using (var disable = ImRaii.Disabled(!updateAvailable || isChecking || !(_downloadTask?.IsCompleted ?? true)))
-                {
-                    if (ImGui.Button(Localization.UpdateComponents, new Vector2(-1, 0)))
-                    {
-                        _downloadTask = Plugin.networkService.DownloadAvailableUpdatesAsync(Plugin.Instance.LifetimeToken);
-                    }
-                }
-
                 if (ImGui.Button(Localization.OpenConfiguration, new Vector2(-1, 0)))
                 {
                     showSettings = !showSettings;
@@ -159,6 +178,9 @@ public class MainWindow : Window, IDisposable
 #endif
             }
         }
+
+        if (ImGui.IsWindowAppearing() && DependenciesService.All.Any(x => !x.IsReady))
+            ImGui.SetNextItemOpen(true);
 
         using (var header = ImRaii.Header(Localization.Dependencies, ImGuiTreeNodeFlags.None))
         {
@@ -190,6 +212,12 @@ public class MainWindow : Window, IDisposable
         }
 
         DrawSettingsBar();
+    }
+
+    public override void PostDraw()
+    {
+        if (!_contentDrawn)
+            _configWindow.IsOpen = false;
     }
 
     private static void DrawDependencies()
@@ -256,12 +284,13 @@ public class MainWindow : Window, IDisposable
                 position.Y
             );
 
-            var currentSize = _configWindow.Size ?? new Vector2(350, 400);
+            var height = size.Y / ImGuiHelpers.GlobalScale;
 
-            _configWindow.Size = new Vector2(
-                currentSize.X,
-                size.Y
-            );
+            _configWindow.SizeConstraints = new WindowSizeConstraints
+            {
+                MinimumSize = new Vector2(375, height),
+                MaximumSize = new Vector2(float.MaxValue, height)
+            };
 
             _configWindow.IsOpen = true;
         }
@@ -274,6 +303,9 @@ public class MainWindow : Window, IDisposable
     public static OverallStatus GetOverallStatus()
     {
         var state = Plugin.State;
+
+        if (state.IsChecking)
+            return OverallStatus.Checking;
 
         if (!state.RemoteStatusKnown)
             return OverallStatus.Error;
@@ -311,6 +343,11 @@ public class MainWindow : Window, IDisposable
                 text = Localization.EngineTemporarilyDisabled;
                 break;
 
+            case OverallStatus.Checking:
+                color = ImGuiColors.DalamudGrey;
+                text = Localization.CheckingStatus;
+                break;
+
             default:
                 color = ImGuiColors.DalamudRed;
                 text = Localization.StatusUndetermined;
@@ -324,7 +361,7 @@ public class MainWindow : Window, IDisposable
             {
                 using (ImRaii.PushColor(ImGuiCol.Text, color))
                 {
-                    ImGui.SetCursorPosY(15);
+                    ImGui.SetCursorPosY((ImGui.GetWindowHeight() - ImGui.GetTextLineHeight()) / 2);
                     ImGui.TextUnformatted(text);
                 }
             }

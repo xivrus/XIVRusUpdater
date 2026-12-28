@@ -537,4 +537,7 @@
   <data name="AutoDeclineCasesDescription" xml:space="preserve">
     <value>Fill other cases using name declension rules.</value>
   </data>
+  <data name="CheckingStatus" xml:space="preserve">
+    <value>Checking status</value>
+  </data>
 </root>

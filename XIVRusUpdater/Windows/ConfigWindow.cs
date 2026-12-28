@@ -45,62 +45,54 @@ public class ConfigWindow : Window, IDisposable
         {
             if(header.Success)
             {
-                using (var child = ImRaii.Child("GeneralSettings", new Vector2(0, 120) * ImGuiHelpers.GlobalScale, true))
+                var currentEngine = TranslationEngines.Get(_config.EngineId);
+                
+                using (var combo = ImRaii.Combo(Localization.TranslationEngine, currentEngine?.DisplayName ?? Localization.Unknown))
                 {
-                    if (child.Success)
+                    if (combo.Success)
                     {
-                        var currentEngine = TranslationEngines.Get(_config.EngineId);
-                        
-                        ImGui.SameLine();
-
-                        using (var combo = ImRaii.Combo(Localization.TranslationEngine, currentEngine?.DisplayName ?? Localization.Unknown))
+                        foreach (var engine in TranslationEngines.All)
                         {
-                            if (combo.Success)
+                            bool selected = engine.Id == _config.EngineId;
+
+                            if (ImGui.Selectable(engine.DisplayName, selected))
                             {
-                                foreach (var engine in TranslationEngines.All)
-                                {
-                                    bool selected = engine.Id == _config.EngineId;
-
-                                    if (ImGui.Selectable(engine.DisplayName, selected))
-                                    {
-                                        _config.EngineId = engine.Id;
-                                        _config.Save();
-                                        Plugin.Instance.ForceUpdateCheck();
-                                    }
-
-                                    if (selected)
-                                        ImGui.SetItemDefaultFocus();
-                                }
+                                _config.EngineId = engine.Id;
+                                _config.Save();
+                                Plugin.Instance.ForceUpdateCheck();
                             }
-                        }
 
-                        var showNotify = _config.ShowNotifications;
-                        var showChangelog = _config.ShowChangelogAfterUpdate;
-                        var englishSay = _config.AllowSayInEnglish;
-                        
-                        if (ImGui.Checkbox(Localization.ShowNotifications, ref showNotify))
-                        {
-                            _config.ShowNotifications = showNotify;
-                            _config.Save();
+                            if (selected)
+                                ImGui.SetItemDefaultFocus();
                         }
-                        if (ImGui.Checkbox(Localization.ShowChangelogAfterUpdate, ref showChangelog))
-                        {
-                            _config.ShowChangelogAfterUpdate = showChangelog;
-                            _config.Save();
-                        }
-                        if(ImGui.Checkbox(Localization.AcceptEnglishQuestPhrases, ref englishSay))
-                        {
-                            _config.AllowSayInEnglish = englishSay;
-                            _config.Save();
-                            if (englishSay) Plugin.questHook.EnableAll();
-                            else Plugin.questHook.DisableAll();
-                        }
-
-                        ImGui.SameLine();
-
-                        ImGuiComponents.HelpMarker(Localization.AcceptEnglishQuestPhrases_Description);
                     }
                 }
+
+                var showNotify = _config.ShowNotifications;
+                var showChangelog = _config.ShowChangelogAfterUpdate;
+                var englishSay = _config.AllowSayInEnglish;
+                        
+                if (ImGui.Checkbox(Localization.ShowNotifications, ref showNotify))
+                {
+                    _config.ShowNotifications = showNotify;
+                    _config.Save();
+                }
+                if (ImGui.Checkbox(Localization.ShowChangelogAfterUpdate, ref showChangelog))
+                {
+                    _config.ShowChangelogAfterUpdate = showChangelog;
+                    _config.Save();
+                }
+                if(ImGui.Checkbox(Localization.AcceptEnglishQuestPhrases, ref englishSay))
+                {
+                    _config.AllowSayInEnglish = englishSay;
+                    _config.Save();
+                    if (englishSay) Plugin.questHook.EnableAll();
+                    else Plugin.questHook.DisableAll();
+                }
+
+                ImGui.SameLine();
+
+                ImGuiComponents.HelpMarker(Localization.AcceptEnglishQuestPhrases_Description);
             }
         }
 
@@ -110,7 +102,6 @@ public class ConfigWindow : Window, IDisposable
         {
             if (header.Success)
             {
-                
                 using(ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
                 {
                     ImGui.TextWrapped(Localization.RebootImportance);
@@ -239,30 +230,24 @@ public class ConfigWindow : Window, IDisposable
         {
             if (header.Success)
             {
-                using (var child = ImRaii.Child("UpdateSettings", new Vector2(0, 110) * ImGuiHelpers.GlobalScale, true))
+                uint interval = _config.UpdateCheckIntervalMinutes;
+                if (ImGui.InputUInt(Localization.CheckIntervalMinutes, ref interval, 1, 5, Localization.FormatInterval))
                 {
-                    if (child.Success)
+                    if (interval > 4)
                     {
-                        uint interval = _config.UpdateCheckIntervalMinutes;
-                        if (ImGui.InputUInt(Localization.CheckIntervalMinutes, ref interval, 1, 5, Localization.FormatInterval))
-                        {
-                            if (interval > 4)
-                            {
-                                _config.UpdateCheckIntervalMinutes = interval;
-                                _config.Save();
-                            }
-                        }
-                        
-                        ImGui.Spacing();
-
-                        var autoDownload = _config.AutoDownloadUpdates;
-                        
-                        if (ImGui.Checkbox(Localization.AutoDownloadUpdates, ref autoDownload))
-                        {
-                            _config.AutoDownloadUpdates = autoDownload;
-                            _config.Save();
-                        }
+                        _config.UpdateCheckIntervalMinutes = interval;
+                        _config.Save();
                     }
+                }
+                        
+                ImGui.Spacing();
+
+                var autoDownload = _config.AutoDownloadUpdates;
+                        
+                if (ImGui.Checkbox(Localization.AutoDownloadUpdates, ref autoDownload))
+                {
+                    _config.AutoDownloadUpdates = autoDownload;
+                    _config.Save();
                 }
             }
         }
@@ -271,52 +256,51 @@ public class ConfigWindow : Window, IDisposable
         {
             if (header.Success)
             {
-                using (var child = ImRaii.Child("TesterSettings", new Vector2(0, 150) * ImGuiHelpers.GlobalScale, true))
+                using (var combo = ImRaii.Combo(Localization.Channel, _config.Channel.ToString()))
                 {
-                    if (child.Success)
+                    if (combo.Success)
                     {
-                        using (var combo = ImRaii.Combo(Localization.Channel, _config.Channel.ToString()))
+                        foreach (var channel in Enum.GetValues<UpdateChannel>())
                         {
-                            if (combo.Success)
+                            bool isTestChannel = channel != UpdateChannel.Stable;
+
+                            if (isTestChannel && !_config.TesterHumanCheck)
+                                continue;
+
+                            bool selected = channel == _config.Channel;
+
+                            if (ImGui.Selectable(channel.ToString(), selected))
                             {
-                                foreach (var channel in Enum.GetValues<UpdateChannel>())
-                                {
-                                    bool isTestChannel = channel != UpdateChannel.Stable;
-
-                                    if (isTestChannel && !_config.TesterHumanCheck)
-                                        continue;
-
-                                    bool selected = channel == _config.Channel;
-
-                                    if (ImGui.Selectable(channel.ToString(), selected))
-                                    {
-                                        _config.Channel = channel;
-                                        _config.Save();
-                                    }
-
-                                    if (selected) ImGui.SetItemDefaultFocus();
-                                }
+                                _config.Channel = channel;
+                                _config.Save();
+                                Plugin.Instance.ForceUpdateCheck();
                             }
+
+                            if (selected) ImGui.SetItemDefaultFocus();
                         }
-
-                        ImGui.Separator();
-
-                        bool testerHumanCheck = _config.TesterHumanCheck;
-
-                        ImGui.TextWrapped(Localization.TestVersionWarning);
-                        ImGui.NewLine();
-                        using(ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
-                        {
-                            ImGui.TextWrapped(Localization.TestResponsibility);
-                        }
-
-                        if (ImGui.Checkbox(Localization.AcknowledgeTestVersionRisk, ref testerHumanCheck))
-                        {
-                            _config.TesterHumanCheck = testerHumanCheck;
-                            _config.Save();
-                        }
-
                     }
+                }
+
+                ImGui.Separator();
+
+                bool testerHumanCheck = _config.TesterHumanCheck;
+
+                ImGui.TextWrapped(Localization.TestVersionWarning);
+                ImGui.NewLine();
+                using(ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+                {
+                    ImGui.TextWrapped(Localization.TestResponsibility);
+                }
+
+                if (ImGui.Checkbox(Localization.AcknowledgeTestVersionRisk, ref testerHumanCheck))
+                {
+                    _config.TesterHumanCheck = testerHumanCheck;
+                    if (!testerHumanCheck)
+                    {
+                        _config.Channel = UpdateChannel.Stable;
+                        Plugin.Instance.ForceUpdateCheck();
+                    }
+                    _config.Save();
                 }
             }
         }
@@ -345,10 +329,6 @@ public class ConfigWindow : Window, IDisposable
                         ImGui.SameLine();
                         ImGui.TextDisabled(_config.LastKnownRemotePenumbra);
 
-                        ImGui.Text(Localization.LastUpdateCheck);
-                        ImGui.SameLine();
-                        ImGui.TextDisabled(_config.LastUpdateCheck.ToString("g"));
-
                         ImGui.Text(Localization.LastSuccessfulUpdate);
                         ImGui.SameLine();
                         ImGui.TextDisabled(_config.LastSuccessfulUpdate.ToString("g"));
@@ -368,12 +348,12 @@ public class ConfigWindow : Window, IDisposable
         if (!table)
             return;
 
-        ImGui.TableSetupColumn(Localization.CharacterAddressCase, ImGuiTableColumnFlags.WidthFixed, 240f);
+        ImGui.TableSetupColumn(Localization.CharacterAddressCase, ImGuiTableColumnFlags.WidthFixed, 240f * ImGuiHelpers.GlobalScale);
 
         ImGui.TableSetupColumn(Localization.CharacterAddressName, ImGuiTableColumnFlags.WidthStretch);
 
         ImGui.TableSetupColumn(Localization.CharacterAddressSurname, ImGuiTableColumnFlags.WidthStretch);
-        ImGui.TableSetupColumn(string.Empty, ImGuiTableColumnFlags.WidthFixed, 32f);
+        ImGui.TableSetupColumn(string.Empty, ImGuiTableColumnFlags.WidthFixed, 32f * ImGuiHelpers.GlobalScale);
 
         ImGui.TableHeadersRow();
 

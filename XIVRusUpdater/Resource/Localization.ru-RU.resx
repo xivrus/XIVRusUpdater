@@ -537,4 +537,7 @@
   <data name="AutoDeclineCasesDescription" xml:space="preserve">
     <value>Заполнить остальные падежи с помощью правил склонения ФИО.</value>
   </data>
+  <data name="CheckingStatus" xml:space="preserve">
+    <value>Проверка статуса</value>
+  </data>
 </root>
