@@ -1,6 +1,8 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.System.String;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
@@ -10,6 +12,7 @@ namespace XIVRusUpdater.Hooks;
 
 using ToLowerDelegate = Utf8String.Delegates.ToLower;
 using ToUpperDelegate = Utf8String.Delegates.ToUpper;
+[Obsolete]
 public unsafe class Utf8StringHook : IDisposable
 {
     [StructLayout(LayoutKind.Explicit, Size = 0x10)]
@@ -56,70 +59,14 @@ public unsafe class Utf8StringHook : IDisposable
             if (str == null)
                 return toUpperHook.Original(str, firstCharOnly, everyWord, normalizeVowels, excludeWord);
 
-            byte* p = str->StringPtr;
-            long len = str->BufUsed - 1;
-            if (p == null || len <= 0)
+            var source = str->AsSpan();
+            if (source.IsEmpty)
                 return str;
 
-            if (Ascii.IsValid(new ReadOnlySpan<byte>(p, (int)len)))
+            if (Ascii.IsValid(source))
                 return toUpperHook.Original(str, firstCharOnly, everyWord, normalizeVowels, excludeWord);
 
-            everyWord = false;
-
-            var onlyFirst = firstCharOnly && !everyWord;
-            var atWordStart = true;
-            var entries = (ExcludeWordEntry*)excludeWord;
-            long removed = 0;
-            long i = 0;
-
-            while (i < len)
-            {
-                var status = Rune.DecodeFromUtf8(new ReadOnlySpan<byte>(p + i, (int)(len - i)), out var rune, out var consumed);
-                if (consumed < 1) consumed = 1;
-
-                var skip = firstCharOnly && !atWordStart;
-
-                if (status == OperationStatus.Done && !skip)
-                {
-                    if (normalizeVowels && atWordStart && TryGetBaseVowel(rune, out var ascii))
-                    {
-                        var extra = consumed - 1;
-                        p[i] = ascii;
-                        if (extra > 0)
-                        {
-                            var tail = (int)(len - i - consumed + 1);
-                            new Span<byte>(p + i + consumed, tail).CopyTo(new Span<byte>(p + i + 1, tail));
-                            len -= extra;
-                            removed += extra;
-                            consumed = 1;
-                        }
-                    }
-                    else
-                    {
-                        var upper = Rune.ToUpperInvariant(rune);
-                        if (upper != rune && upper.Utf8SequenceLength == consumed && !(i != 0 && excludeWord != null && IsExcluded(p + i, len - i + 1, entries)))
-                        {
-                            upper.EncodeToUtf8(new Span<byte>(p + i, consumed));
-                        }
-                    }
-                }
-
-                if (!skip)
-                    atWordStart = false;
-                if (status == OperationStatus.Done && rune.Value == ' ')
-                    atWordStart = true;
-
-                i += consumed;
-                if (onlyFirst)
-                    break;
-            }
-
-            if (removed != 0)
-            {
-                str->BufUsed -= removed;
-                str->StringLength -= removed;
-            }
-
+            ChangeCase(str, true, firstCharOnly, normalizeVowels, excludeWord);
             return str;
         }
         catch (Exception ex)
@@ -136,30 +83,14 @@ public unsafe class Utf8StringHook : IDisposable
             if (str == null)
                 return toLowerHook.Original(str);
 
-            byte* p = str->StringPtr;
-            long len = str->BufUsed - 1;
-            if (p == null || len <= 0)
+            var source = str->AsSpan();
+            if (source.IsEmpty)
                 return str;
 
-            if (Ascii.IsValid(new ReadOnlySpan<byte>(p, (int)len)))
+            if (Ascii.IsValid(source))
                 return toLowerHook.Original(str);
 
-            long i = 0;
-            while (i < len)
-            {
-                var status = Rune.DecodeFromUtf8(new ReadOnlySpan<byte>(p + i, (int)(len - i)), out var rune, out var consumed);
-                if (consumed < 1) consumed = 1;
-
-                if (status == OperationStatus.Done)
-                {
-                    var lower = Rune.ToLowerInvariant(rune);
-                    if (lower != rune && lower.Utf8SequenceLength == consumed)
-                        lower.EncodeToUtf8(new Span<byte>(p + i, consumed));
-                }
-
-                i += consumed;
-            }
-
+            ChangeCase(str, false, false, false, null);
             return str;
         }
         catch (Exception ex)
@@ -167,6 +98,77 @@ public unsafe class Utf8StringHook : IDisposable
             Plugin.Log.Error(ex, "Utf8String.ToLower detour failed");
             return toLowerHook.Original(str);
         }
+    }
+
+    private static void ChangeCase(Utf8String* str, bool toUpper, bool firstCharOnly, bool normalizeVowels, byte* excludeWord)
+    {
+        byte* p = str->StringPtr;
+
+        using var rssb = new RentedSeStringBuilder();
+        Span<byte> buffer = stackalloc byte[4];
+        var atWordStart = true;
+        var done = false;
+
+        foreach (var payload in str->AsReadOnlySeStringSpan())
+        {
+            if (done || payload.Type != ReadOnlySePayloadType.Text)
+            {
+                rssb.Append(payload);
+                continue;
+            }
+
+            var text = payload.Body;
+
+            fixed (byte* body = text)
+            {
+                var i = 0;
+
+                while (i < text.Length)
+                {
+                    var status = Rune.DecodeFromUtf8(text[i..], out var rune, out var consumed);
+                    if (consumed < 1) consumed = 1;
+
+                    var written = false;
+
+                    if (status == OperationStatus.Done)
+                    {
+                        if (normalizeVowels && atWordStart && TryGetBaseVowel(rune, out var ascii))
+                        {
+                            rssb.Append((char)ascii);
+                            written = true;
+                        }
+                        else
+                        {
+                            var converted = toUpper ? Rune.ToUpperInvariant(rune) : Rune.ToLowerInvariant(rune);
+
+                            if (converted != rune && converted.Utf8SequenceLength == consumed &&
+                                !(excludeWord != null && body + i != p &&
+                                    IsExcluded(body + i, p + str->BufUsed - (body + i), (ExcludeWordEntry*)excludeWord)))
+                            {
+                                var count = converted.EncodeToUtf8(buffer);
+                                rssb.Append(buffer[..count]);
+                                written = true;
+                            }
+                        }
+                    }
+
+                    if (!written)
+                        rssb.Append(text.Slice(i, consumed));
+
+                    atWordStart = status == OperationStatus.Done && rune.Value == ' ';
+                    i += consumed;
+
+                    if (firstCharOnly)
+                    {
+                        rssb.Append(text[i..]);
+                        done = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        str->SetString(rssb.GetViewAsSpan());
     }
 
     private static bool TryGetBaseVowel(Rune r, out byte ascii)
