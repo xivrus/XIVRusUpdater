@@ -8,6 +8,7 @@ using FFXIVClientStructs.FFXIV.Component.Text;
 using FFXIVClientStructs.STD;
 using InteropGenerator.Runtime;
 using Lumina.Text;
+using Lumina.Text.Expressions;
 using Lumina.Text.Payloads;
 using Lumina.Text.ReadOnly;
 using System;
@@ -18,6 +19,8 @@ using XIVRusUpdater.Utils.Tags;
 using XIVRusUpdater.Utils.Tags.Handlers;
 
 namespace XIVRusUpdater.Hooks;
+
+// Thank to perchbirdd/PrefPro for whole payload processing stung, and personally Hassel for nested expression code
 
 using FormatDelegate = TextModule.Delegates.FormatString;
 public unsafe class FormatHooks : IDisposable
@@ -78,29 +81,63 @@ public unsafe class FormatHooks : IDisposable
     {
         foreach (var payload in source)
         {
-            if (payload.Type == ReadOnlySePayloadType.Macro
-                && payload.MacroCode == MacroCode.String
+            if (payload.Type != ReadOnlySePayloadType.Macro)
+            {
+                builder.Append(payload);
+            }
+            else if (payload.MacroCode == MacroCode.String
                 && payload.TryGetExpression(out var expression)
                 && expression.TryGetString(out var text))
             {
                 var context = new TagContext(payload, config);
                 tagProcessor.Process(ref builder, text.Data.Span, in context);
             }
-            else if (payload.Type == ReadOnlySePayloadType.Macro
-                && payload.MacroCode == MacroCode.Split
-                && payload.TryGetExpression(out var input, out var separator, out var index)
-                && input.TryGetString(out var inputText)
-                && separator.TryGetString(out var separatorText)
-                && index.TryGetUInt(out var indexValue))
-            {
-                builder.BeginMacro(MacroCode.Split).BeginStringExpression();
-                ResolvePayloads(ref builder, inputText);
-                builder.EndExpression().AppendStringExpression(separatorText.AsSpan()).AppendUIntExpression(indexValue).EndMacro();
-            }
             else
             {
-                builder.Append(payload);
+                builder.BeginMacro(payload.MacroCode);
+
+                foreach (var expr in payload)
+                {
+                    ProcessExpression(ref builder, expr);
+                }
+
+                builder.EndMacro();
             }
+        }
+    }
+
+    private void ProcessExpression(ref SeStringBuilder builder, ReadOnlySeExpression expr)
+    {
+        if (expr.TryGetInt(out var intExpr))
+        {
+            builder.AppendIntExpression(intExpr);
+        }
+        else if (expr.TryGetString(out var s))
+        {
+            builder.BeginStringExpression();
+            ResolvePayloads(ref builder, s);
+            builder.EndExpression();
+        }
+        else if (expr.TryGetPlaceholderExpression(out var expressionType))
+        {
+            builder.AppendNullaryExpression((ExpressionType)expressionType);
+        }
+        else if (expr.TryGetParameterExpression(out expressionType, out var e1))
+        {
+            builder.BeginUnaryExpression((ExpressionType)expressionType);
+            ProcessExpression(ref builder, e1);
+            builder.EndExpression();
+        }
+        else if (expr.TryGetBinaryExpression(out expressionType, out e1, out var e2))
+        {
+            builder.BeginBinaryExpression((ExpressionType)expressionType);
+            ProcessExpression(ref builder, e1);
+            ProcessExpression(ref builder, e2);
+            builder.EndExpression();
+        }
+        else
+        {
+            throw new Exception($"Could not process expression {expr}");
         }
     }
 }
