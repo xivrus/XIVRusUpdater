@@ -91,6 +91,7 @@ The following people provided invaluable assistance in making the transition to 
 - [wildwolf](https://github.com/wolfcomp) (For his extensive research into Excel; it was his research that made this translation possible)
 - [Zeffuro](https://github.com/Zeffuro) (for his FFXIVIDARunner, which has simplified all the processes involved in working with IDA)
 - [MidoriKami](https://github.com/MidoriKami) (For numerous recommendations on building plugins)
+- [perchbirdd](https://github.com/perchbirdd) (For his PrefPro, and the idea of creating a custom string based on in-game one)
 
 And to the whole Dalamud community, for such a wonderful infrastructure, which they are developing with such care.
 
